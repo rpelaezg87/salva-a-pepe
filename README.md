@@ -27,40 +27,14 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
 - **Sonidos de error variados**: 8 sonidos distintos que nunca se repiten dos veces seguidas y suenan más urgentes a medida que fallás. El fallo final es un trombón triste inconfundible.
 - Sonidos, vibración, confeti, modo oscuro y teclado físico o en pantalla, con Ñ.
 
-## Publicarlo gratis en GitHub Pages (unos 5 minutos)
+## Instalarlo en el teléfono
+- **Android (Chrome)**: abrí el enlace del juego y tocá el botón **Instalar en mi teléfono**, o usá el menú ⋮ → *Instalar app*.
+- **iPhone (Safari)**: abrí el enlace del juego, tocá **Compartir** y después **Agregar a inicio**.
 
-1. Creá una cuenta en https://github.com (si no tenés).
-2. Tocá **New repository**, ponele de nombre `salva-a-pepe`, elegí **Public** y creálo.
-3. En el repositorio, tocá **Add file → Upload files** y arrastrá **todo el contenido** de esta carpeta: `index.html`, `words.json`, `stories.json`, `sw.js`, `manifest.webmanifest`, `confetti.browser.js` y las carpetas `icons`, `sounds` y `vendor`. Después tocá **Commit changes**.
-4. Andá a **Settings → Pages**. En *Source* elegí **Deploy from a branch**, rama **main** y carpeta **/ (root)**, y guardá.
-5. En uno o dos minutos el juego queda en `https://TU-USUARIO.github.io/salva-a-pepe/`.
-
-### Instalarlo en el teléfono
-- **Android (Chrome)**: abrí el enlace y tocá el botón **Instalar en mi teléfono**, o usá el menú ⋮ → *Instalar app*.
-- **iPhone (Safari)**: abrí el enlace, tocá **Compartir** y después **Agregar a inicio**.
-
-Después de abrirlo una vez, funciona sin internet.
-
-## Actualizar el juego
-Subí los archivos cambiados y, en `sw.js`, cambiá `VERSION = 'pepe-v2'` por `'pepe-v3'` (y así cada vez). Los teléfonos reciben la versión nueva la siguiente vez que abran el juego.
-
-## Sobre el modo online
-El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y el código de sala sirve para que se encuentren. Usa el servidor público gratuito de PeerJS (0.peerjs.com) y sus servidores de reenvío para redes móviles. No necesita cuentas ni que pagues nada, pero es un servicio comunitario sin garantía. Si algún día deja de responder, se puede usar un servidor propio de PeerJS. Para probar con un servidor propio, agregá `?peer=host:puerto` a la dirección del juego.
-Solo funciona en la versión publicada (por ejemplo, GitHub Pages). En la vista previa de Claude aparece un aviso.
+Después de abrirlo una vez, funciona sin internet. Solo el duelo online necesita conexión.
 
 ## Sobre el progreso guardado
 El progreso queda guardado en el navegador o en la app instalada de cada teléfono. Se pierde solo si la persona borra los datos del navegador o desinstala la app. En iPhone, la app instalada y Safari guardan el progreso por separado.
-
-## Agregar o cambiar palabras
-`words.json` es una lista de textos con el formato `PALABRA|Categoría|Pista`. La dificultad sale sola según el largo: hasta 5 letras es fácil, de 6 a 8 es media y de 9 en adelante es difícil. Usá mayúsculas, tildes y Ñ, sin espacios. Si agregás una palabra, sumale su cuento en `stories.json` con el formato `"PALABRA": ["cuento", "moraleja"]`. Si no tiene cuento, simplemente no se muestra.
-
-## Cómo está organizado el código (para sumar modos)
-Todo está en `index.html`, en cinco bloques:
-1. **Datos**: niveles, tiempos y frases de Pepe.
-2. **Servicios**: guardado local, sonido (ZzFX) y banco de palabras.
-3. **Motor**: reglas puras del ahorcado, sin pantalla. Lo reutiliza cualquier modo.
-4. **Modos**: objetos con `start`, `wordFor`, `timeFor`, `onWin` y `onLose`. Para sumar *Jugador vs jugador* o *Varios vs IA* se agrega otro objeto en `MODES`.
-5. **Interfaz**: dibujo a lápiz, teclado, marcador y ventanas de resultado.
 
 ## Créditos y licencias de terceros
 - **canvas-confetti** v1.9.3 — © Kiril Vatev, licencia ISC — https://github.com/catdad/canvas-confetti (archivo `confetti.browser.js`).
