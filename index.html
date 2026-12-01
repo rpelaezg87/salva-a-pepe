@@ -1,17 +1,18 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFCF3D">
-<title>¡Salvá a Pepe!</title>
+<title>Save Pepe!</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pepe">
-<meta name="description" content="El ahorcado con humor: salvá a Pepe adivinando palabras antes de que se acabe el tiempo.">
+<meta name="description" content="Hangman with a sense of humor: save Pepe by guessing words before time runs out.">
+<script src="i18n.js"></script>
 <meta name="theme-color" content="#18202E" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
@@ -85,6 +86,9 @@ background:var(--coral);color:#fff;box-shadow:4px 4px 0 var(--line);transition:t
 #pencil{opacity:0;transition:opacity .2s;pointer-events:none}#pencil.on{opacity:1}
 #pepe.jump{animation:jump .5s cubic-bezier(.3,1.5,.5,1) 2;transform-box:view-box;transform-origin:150px 160px}
 @keyframes jump{40%{transform:translateY(-14px) rotate(-3deg)}70%{transform:translateY(-6px) rotate(2deg)}}
+.topbar{display:flex;justify-content:flex-end;margin-bottom:-4px}
+.langbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 12px;border:2px solid var(--line);border-radius:99px;background:var(--panel);font-weight:800;font-size:15px;box-shadow:2px 2px 0 var(--line)}
+.langs{display:grid;gap:8px;margin:12px 0 4px}.langs .mode{padding:10px 12px}.langs .flag{font-size:24px;line-height:1;flex:none}
 .install{display:none;text-align:center;font-size:14px}.install.on{display:block}
 /* CUENTO */
 .card{max-height:calc(100dvh - 32px);overflow-y:auto}
@@ -149,6 +153,7 @@ font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:calc(var(--
 .kb{display:grid;gap:6px;padding:8px}
 .kr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .kr.r3{grid-template-columns:.5fr repeat(7,minmax(0,1fr)) 2.5fr}
+.kr.r2{grid-template-columns:.5fr repeat(9,minmax(0,1fr)) .5fr}
 .k{height:48px;border:2px solid var(--line);border-radius:10px;background:var(--panel);font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:20px;
 padding:0;box-shadow:0 3px 0 var(--line)}
 .k:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
@@ -181,33 +186,34 @@ padding:0;box-shadow:0 3px 0 var(--line)}
 <div class="app">
 
 <section id="home">
+  <div class="topbar"><button class="langbtn" id="langBtn"></button></div>
   <div class="box hero">
-    <h1>¡Salvá a Pepe!<span>el ahorcado con humor</span></h1>
+    <h1><b data-t="title"></b><span data-t="sub"></span></h1>
     <svg viewBox="0 0 220 150" aria-hidden="true"><use href="#scene"/></svg>
-    <p style="margin:6px 0 0">Adiviná la palabra antes de que se acabe el tiempo… o las ideas de Pepe.</p>
+    <p style="margin:6px 0 0" data-t="tagline"></p>
   </div>
   <div class="modes" role="list">
-    <button class="box mode on" id="m-solo" role="listitem"><div><b>1 jugador</b><small id="soloSub">Niveles infinitos: cada vez más difícil y con menos tiempo</small></div><span class="tag">Jugar</span></button>
-    <button class="box mode daily" id="m-daily" role="listitem"><div><b>Desafío del día</b><small>La misma palabra para todos hoy. Compartí tu resultado</small></div><span class="tag" id="dailyTag">Jugar</span></button>
-    <button class="box mode" id="m-duel" role="listitem"><div><b>Jugador vs jugador</b><small>Duelo de monedas en el mismo teléfono: comprá palabras y tiempo con inteligencia</small></div><span class="tag">Jugar</span></button>
-    <div class="box mode" aria-disabled="true" role="listitem"><div><b>Varios jugadores vs IA</b><small>Por turnos, gana el que más acierta</small></div><span class="tag">Pronto</span></div>
+    <button class="box mode on" id="m-solo" role="listitem"><div><b data-t="soloT"></b><small id="soloSub"></small></div><span class="tag" data-t="play"></span></button>
+    <button class="box mode daily" id="m-daily" role="listitem"><div><b data-t="dailyT"></b><small data-t="dailySub"></small></div><span class="tag" id="dailyTag"></span></button>
+    <button class="box mode" id="m-duel" role="listitem"><div><b data-t="duelT"></b><small data-t="duelSub"></small></div><span class="tag" data-t="play"></span></button>
+    <div class="box mode" aria-disabled="true" role="listitem"><div><b data-t="aiT"></b><small data-t="aiSub"></small></div><span class="tag" data-t="soon"></span></div>
   </div>
   <div class="box stats" id="stats"></div>
-  <label class="box chk storyopt"><input type="checkbox" id="storyToggle" checked> Mostrar un cuento con moraleja cada vez que adivino una palabra</label>
-  <div class="install" id="install"><button class="btn teal" id="installBtn" style="width:100%">Instalar en mi teléfono</button></div>
-  <p class="install note" id="iosTip">En iPhone: tocá Compartir y después “Agregar a inicio” para instalarlo.</p>
+  <label class="box chk storyopt"><input type="checkbox" id="storyToggle" checked> <span data-t="storyOpt"></span></label>
+  <div class="install" id="install"><button class="btn teal" id="installBtn" style="width:100%" data-t="install"></button></div>
+  <p class="install note" id="iosTip" data-t="iosTip"></p>
 </section>
 
 <section id="game">
   <div class="box hud">
     <div class="lvl" id="lvl">Nivel 1</div>
     <div class="pts"><span id="score">0</span><small id="streak">racha x1</small></div>
-    <div style="display:flex;gap:8px;align-items:center"><div class="lives" id="lives" aria-label="Vidas"></div>
-      <button class="icon" id="mute" aria-label="Sonido"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button></div>
+    <div style="display:flex;gap:8px;align-items:center"><div class="lives" id="lives" data-ta="lives"></div>
+      <button class="icon" id="mute" data-ta="sound"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path id="wave" d="M16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></button></div>
   </div>
   <div class="trow"><div class="timer" id="timer"><i id="tbar"></i></div><div class="secs" id="secs">60</div></div>
   <div class="box stage" id="stage">
-    <svg viewBox="0 0 220 200" preserveAspectRatio="xMidYMax meet" aria-label="Dibujo del ahorcado">
+    <svg viewBox="0 0 220 200" preserveAspectRatio="xMidYMax meet" data-ta="drawing">
       <defs>
         <g id="scene">
           <rect x="-200" y="-100" width="620" height="400" fill="var(--sky)"/>
@@ -254,12 +260,12 @@ padding:0;box-shadow:0 3px 0 var(--line)}
   <div class="box kb" id="kb"></div>
 </section>
 
-<section id="duel" aria-label="Duelo jugador contra jugador"></section>
+<section id="duel" data-ta="duelAria"></section>
 
-<section id="map" aria-label="Mapa de niveles">
-  <div class="box mhead"><div><h2 id="mTitle">Nivel 1</h2><small id="mSub">Tu camino para salvar a Pepe</small></div><div style="display:flex;gap:8px;align-items:center"><span class="zone-tag" id="mZone">Pradera</span><button class="icon" id="mMusic" aria-label="Música del mapa" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="mNo" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
+<section id="map" data-ta="mapAria">
+  <div class="box mhead"><div><h2 id="mTitle">Nivel 1</h2><small id="mSub" data-t="mapSub"></small></div><div style="display:flex;gap:8px;align-items:center"><span class="zone-tag" id="mZone">Pradera</span><button class="icon" id="mMusic" data-ta="mapMusic" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="mNo" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
   <div class="box mscroll" id="mscroll"><svg id="msvg" aria-hidden="true"></svg></div>
-  <div class="mfoot"><button class="btn alt" id="mBack">Menú</button><button class="btn teal" id="mGo">Jugar nivel 1</button></div>
+  <div class="mfoot"><button class="btn alt" id="mBack" data-t="menu"></button><button class="btn teal" id="mGo"></button></div>
 </section>
 </div>
 
@@ -279,13 +285,17 @@ padding:0;box-shadow:0 3px 0 var(--line)}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const t=I18N.t, LANG=I18N.lang;   // textos según el idioma elegido (i18n.js)
+document.title=t('title');document.querySelector('meta[name=description]').content=t('metaDesc');
+document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t(e.dataset.t));
+document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
 
 /* ---------- 1. Datos ---------- */
 const MAXERR=6, LIVES=3;
-const TIERS=[{n:'fácil',min:4,max:5},{n:'media',min:6,max:8},{n:'difícil',min:9,max:13}];
+const TIERS=t('tiers').map(n=>({n}));
 const tierOf=l=>l<=3?0:l<=7?1:2;
 const timeOf=l=>Math.max(30,90-(l-1)*6);
-const BANK=[
+const BANK_ES=[
 `GATO|Animales|Ronronea arriba de tu teclado
 PERRO|Animales|Mueve la cola cuando llegás
 LUNA|Espacio|Cambia de forma cada noche
@@ -345,9 +355,34 @@ MALABARISTA|Profesiones|Pelotas en el aire en el semáforo
 TRAMPOLÍN|Deportes|Rebotás hasta las nubes
 LABERINTO|Lugares|Fácil entrar, difícil salir
 CALEIDOSCOPIO|Objetos|Colores que giran dentro de un tubo
-PALEONTÓLOGO|Profesiones|Desentierra huesos gigantes`].map(t=>t.split('\n').map(l=>{const[w,c,p]=l.split('|');return{w,c,p}}));
-const QUIPS=['¡Uy! Eso no estaba.','Pepe empieza a transpirar…','¡Pensá en Pepe, por favor!','Pepe ya está escribiendo su testamento.','¡Última oportunidad! Pepe reza.','…'];
-const HAPPY=['¡Bien ahí!','¡Esa!','¡Crack!','¡Pepe respira!','¡Sí señor!'];
+PALEONTÓLOGO|Profesiones|Desentierra huesos gigantes`];
+// banco mínimo en inglés, por si no carga el archivo grande
+const BANK_EN=[
+`FROG|Animals|Jumps and croaks by the pond
+MOON|Space|Changes shape every night
+PIZZA|Food|Round, but you cut it into triangles
+BOOK|Objects|Has pages but isn't a tree
+CLOUD|Weather|Cotton candy floating in the sky
+TRAIN|Transport|Rides on rails
+BEACH|Places|Sand, sun and sunscreen
+LEMON|Fruits & Veggies|Makes you pull a funny face`,
+`GIRAFFE|Animals|Watches the game without tiptoeing
+GUITAR|Music|Six strings and a campfire
+PENGUIN|Animals|Always wearing a tuxedo
+ROCKET|Space|Takes off with fire and a countdown
+VOLCANO|Nature|A mountain with heartburn
+PIRATE|Characters|Eye patch, parrot and treasure map
+DRAGON|Fantasy|Breathes fire, guards treasure
+CASTLE|Places|Towers, kings and a moat`,
+`DINOSAUR|Animals|Extinct but super famous
+CROCODILE|Animals|A smile with too many teeth
+TELESCOPE|Objects|For spying on stars
+HELICOPTER|Transport|A giant fan on the roof
+CHOCOLATE|Food|Comes from cacao and makes your day
+SUBMARINE|Transport|Sails under the water
+LABYRINTH|Places|Easy to enter, hard to leave`];
+const BANK=(I18N.es?BANK_ES:BANK_EN).map(x=>x.split('\n').map(l=>{const[w,c,p]=l.split('|');return{w,c,p}}));
+const QUIPS=t('quips'), HAPPY=t('happy');
 
 /* ---------- 2. Servicios ---------- */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('pepe_'+k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem('pepe_'+k,JSON.stringify(v))}catch(e){}}};
@@ -454,8 +489,8 @@ $('#mute').onclick=()=>{muted=!muted;store.set('mute',muted);setMute();const w=w
 
 const norm=ch=>ch==='Ñ'?'Ñ':ch.normalize('NFD').replace(/[̀-ͯ]/g,'');
 let used=store.get('used',[]);
-// Banco grande (words.json, ~500 palabras). Si no carga, se usa el banco mínimo de arriba.
-const bankP=fetch('words.json').then(r=>r.ok?r.json():Promise.reject()).then(arr=>{
+// Banco grande del idioma elegido (data/words.<idioma>.json, ~500 palabras). Si no carga, se usa el banco mínimo de arriba.
+const bankP=fetch(`data/words.${LANG.id}.json`).then(r=>r.ok?r.json():Promise.reject()).then(arr=>{
   const t=[[],[],[]];
   for(const l of arr){const[w,c,p]=String(l).split('|');if(!w||!/^[A-ZÁÉÍÓÚÜÑ]+$/.test(w))continue;t[w.length<=5?0:w.length<=8?1:2].push({w,c,p})}
   return t.every(x=>x.length)?t:BANK;
@@ -501,7 +536,7 @@ const Stats={
   data:()=>store.get('stats',{played:0,won:0,cur:0,max:0}),
   round(win){const s=Stats.data();s.played++;if(win){s.won++;s.cur++;s.max=Math.max(s.max||0,s.cur)}else s.cur=0;store.set('stats',s)},
   render(){const s=Stats.data(),p=Progress.get();
-    $('#stats').innerHTML=[[Progress.total(p),'puntos'],[p.unlocked,'nivel'],[Progress.starCount(p),'estrellas'],[s.played?Math.round(s.won/s.played*100)+'%':'–','aciertos']]
+    $('#stats').innerHTML=[[Progress.total(p),t('stPts')],[p.unlocked,t('stLvl')],[Progress.starCount(p),t('stStars')],[s.played?Math.round(s.won/s.played*100)+'%':'–',t('stHits')]]
     .map(([v,l])=>`<div><b>${esc(v)}</b><span>${l}</span></div>`).join('')}
 };
 
@@ -513,7 +548,7 @@ const mult=()=>1+Math.min(S.streak||0,4)*.25;
 const MODES={
   solo:{
     start(level){S={level,score:0,lives:0,streak:streak}},
-    label:()=>`Nivel ${S.level}`,
+    label:()=>t('level',{n:S.level}),
     timeFor:()=>timeOf(S.level),
     wordFor(){return Words.get(tierOf(S.level))},
     onWin(secs){
@@ -522,34 +557,34 @@ const MODES={
       const p=Progress.get(),prevStars=p.stars[won]||0,prevPts=p.pts[won]||0,isNew=won>=p.unlocked;
       p.stars[won]=Math.max(prevStars,stars);p.pts[won]=Math.max(prevPts,pts);
       if(isNew)p.unlocked=won+1;Progress.save(p);Stats.round(true);S.score=pts;
-      const note=isNew?`<p><b>¡Nivel ${won+1} desbloqueado!</b> Tu progreso quedó guardado.</p>`
-        :pts>prevPts||stars>prevStars?`<p><b>¡Mejoraste tu marca en este nivel!</b></p>`:`<p>Tu mejor marca en este nivel: ${prevPts} pts.</p>`;
-      return{title:'¡Pepe se salvó!',body:`<p class="grid" aria-label="${stars} de 3 estrellas" style="color:var(--sun);-webkit-text-stroke:1.5px var(--line);font-size:36px;letter-spacing:4px">${'★'.repeat(stars)}<span style="color:var(--soft)">${'★'.repeat(3-stars)}</span></p>
-        <div class="rows"><div><span>Letras acertadas</span><b>+${S.score-tot}</b></div><div><span>Tiempo sobrante (${secs}s × 3)</span><b>+${tb}</b></div><div><span>Partes de Pepe intactas</span><b>+${eb}</b></div>
-        <div><span>Multiplicador de racha</span><b>×${m.toFixed(2)}</b></div><div class="tot"><span>Nivel ${won}</span><b>${pts} pts</b></div></div>${note}`,
-        acts:[['Ir al mapa','teal',()=>showMap({at:won+1,from:won,unlockedNow:isNew})]]};
+      const note=isNew?`<p>${t('unlocked',{n:won+1})}</p>`
+        :pts>prevPts||stars>prevStars?`<p><b>${t('improved')}</b></p>`:`<p>${t('bestHere',{p:prevPts})}</p>`;
+      return{title:t('saved'),body:`<p class="grid" aria-label="${t('starsAria',{s:stars})}" style="color:var(--sun);-webkit-text-stroke:1.5px var(--line);font-size:36px;letter-spacing:4px">${'★'.repeat(stars)}<span style="color:var(--soft)">${'★'.repeat(3-stars)}</span></p>
+        <div class="rows"><div><span>${t('rLetters')}</span><b>+${S.score-tot}</b></div><div><span>${t('rTime',{s:secs})}</span><b>+${tb}</b></div><div><span>${t('rParts')}</span><b>+${eb}</b></div>
+        <div><span>${t('rMult')}</span><b>×${m.toFixed(2)}</b></div><div class="tot"><span>${t('level',{n:won})}</span><b>${pts} pts</b></div></div>${note}`,
+        acts:[[t('goMap'),'teal',()=>showMap({at:won+1,from:won,unlockedNow:isNew})]]};
     },
     onLose(why){
       streak=0;S.streak=0;Stats.round(false);
-      return{title:why==='tiempo'?'¡Se acabó el tiempo!':'¡Pobre Pepe!',
-        body:`<p>Pepe resucita (es de historieta). <b>No perdés ningún nivel:</b> tu progreso está guardado.</p>`,
-        acts:[[`Reintentar nivel ${S.level}`,'',()=>{MODES.solo.start(S.level);nextRound()}],['Volver al mapa','alt',()=>showMap({at:S.level})]]};
+      return{title:why==='tiempo'?t('timeUp'):t('poor'),
+        body:`<p>${t('loseBody')}</p>`,
+        acts:[[t('retry',{n:S.level}),'',()=>{MODES.solo.start(S.level);nextRound()}],[t('backMap'),'alt',()=>showMap({at:S.level})]]};
     }
   },
   daily:{
     start(){S={level:1,score:0,lives:1,streak:0,day:todayKey()}},
-    label:()=>'Desafío',
+    label:()=>t('dLabel'),
     timeFor:()=>75,
     wordFor(){return Words.daily(S.day)},
     result(win,secs){
       const r={day:S.day,win,err:R.err,secs,w:R.w};store.set('daily',r);Stats.round(win);return MODES.daily.card(r)},
     card(r){
-      const d=r.day.split('-').reverse().slice(0,2).join('/');
+      const[,mm,dd]=r.day.split('-'),d=t('dDate',{d:dd,m:mm});
       const bar='🟥'.repeat(r.err)+'⬜'.repeat(MAXERR-r.err);
-      const share=`¡Salvá a Pepe! Desafío ${d}\n${r.win?`Pepe vive ✅ en ${r.secs}s`:'Pepe no lo logró ❌'}\nErrores: ${bar}`;
-      return{title:r.win?'¡Desafío superado!':'Hoy no fue',share,
-        body:`<p class="grid">${bar}</p><p>${r.win?`Lo resolviste con ${r.err} ${r.err===1?'error':'errores'} y te sobraron ${r.secs} s.`:'Mañana hay revancha.'}</p><p class="note">Nueva palabra mañana a la medianoche.</p>`,
-        acts:[['Menú','alt',showHome],['Jugar 1 jugador','',()=>begin('solo')]]};
+      const share=`${t('shareDaily',{d})}\n${r.win?t('shareWin',{s:r.secs}):t('shareLose')}\n${t('shareErr')}${bar}`;
+      return{title:r.win?t('dWin'):t('dLose'),share,
+        body:`<p class="grid">${bar}</p><p>${r.win?t('dWinB',{e:r.err,s:r.secs}):t('dLoseB')}</p><p class="note">${t('dNext')}</p>`,
+        acts:[[t('menu'),'alt',showHome],[t('play1'),'',()=>begin('solo')]]};
     },
     onWin(secs){return MODES.daily.result(true,secs)},
     onLose(){return MODES.daily.result(false,0)}
@@ -560,9 +595,9 @@ const MODES={
 /* ---------- 5. Interfaz ---------- */
 function screen(id){for(const x of ['home','game','map','duel'])$('#'+x).style.display=x===id?'flex':'none';scrollTo(0,0);if(id==='map'||id==='duel'){paintMusic();startMusic()}else stopMusic()}
 function showHome(){stop();closeModal();screen('home');Stats.render();
-  const pg=Progress.get();$('#soloSub').textContent=pg.unlocked>1?`Seguí en el nivel ${pg.unlocked} · ${zoneOf(pg.unlocked).name} · ${Progress.starCount(pg)} estrellas`:'Niveles infinitos: cada vez más difícil y con menos tiempo';
+  const pg=Progress.get();$('#soloSub').textContent=pg.unlocked>1?t('soloCont',{n:pg.unlocked,zone:zoneOf(pg.unlocked).name,s:Progress.starCount(pg)}):t('soloSub');
   const d=store.get('daily',null),done=d&&d.day===todayKey();
-  $('#m-daily').classList.toggle('done',!!done);$('#dailyTag').textContent=done?(d.win?'Hecho ✓':'Jugado'):'Jugar'}
+  $('#m-daily').classList.toggle('done',!!done);$('#dailyTag').textContent=done?(d.win?t('done'):t('played')):t('play')}
 function begin(id){
   sfx.click();
   if(id==='daily'){const d=store.get('daily',null);if(d&&d.day===todayKey()){mode=MODES.daily;return showResult(MODES.daily.card(d),d.w,d.win)}}
@@ -572,28 +607,48 @@ function begin(id){
 }
 $('#m-solo').onclick=()=>begin('solo');$('#m-daily').onclick=()=>begin('daily');
 
-const ROWS=['QWERTYUIOP','ASDFGHJKLÑ','ZXCVBNM'];
-$('#kb').innerHTML=ROWS.map((r,i)=>`<div class="kr ${i==2?'r3':''}">${i==2?'<span></span>':''}${[...r].map(l=>`<button class="k" data-k="${l}" aria-label="Letra ${l}">${l}</button>`).join('')}${i==2?'<button class="k hint" id="hint">Pista −25</button>':''}</div>`).join('');
+/* ---------- Idioma ----------
+   Inglés por defecto; el español va por país. Al cambiar se recarga la página con las palabras y cuentos de ese idioma.
+   El progreso, las estrellas y las monedas se comparten entre idiomas. */
+$('#langBtn').innerHTML=`<span aria-hidden="true">${LANG.flag}</span> ${LANG.id==='en'?'EN':'ES'}`;
+$('#langBtn').setAttribute('aria-label',`${t('langBtn')}: ${LANG.name}`);
+$('#langBtn').onclick=()=>{
+  sfx.click();
+  $('#card').innerHTML=`<h2>${esc(t('langTitle'))}</h2><div class="langs">${I18N.LANGS.map(l=>`<button class="box mode ${l.id===LANG.id?'on':''}" data-lang="${l.id}" lang="${l.html}"><span class="flag" aria-hidden="true">${l.flag}</span><div><b>${esc(l.name)}</b></div>${l.id===LANG.id?'<span class="tag">✓</span>':''}</button>`).join('')}</div>
+    <p class="note">${esc(t('langNote'))}</p><div class="acts"><button class="btn alt" id="langX">${esc(t('back'))}</button></div>`;
+  $('#card').querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>{const id=b.dataset.lang;if(id===LANG.id)return closeModal();I18N.setLang(id);location.reload()});
+  $('#langX').onclick=()=>{sfx.click();closeModal()};
+  $('#modal').classList.add('open');$('#langX').focus();
+};
+
+/* Teclado: en español lleva Ñ; en inglés no, salvo que la palabra la tenga (p. ej. un duelo online con un rival en español). */
+let kbN=null;
+function buildKb(withN){
+  kbN=withN;const ROWS=['QWERTYUIOP','ASDFGHJKL'+(withN?'Ñ':''),'ZXCVBNM'],pad=i=>i==2||(i==1&&!withN)?'<span></span>':'';
+  $('#kb').innerHTML=ROWS.map((r,i)=>`<div class="kr ${i==2?'r3':i==1&&!withN?'r2':''}">${pad(i)}${[...r].map(l=>`<button class="k" data-k="${l}" aria-label="${esc(t('letter',{l}))}">${l}</button>`).join('')}${i==2?`<button class="k hint" id="hint">${esc(t('hint'))}</button>`:i==1&&!withN?'<span></span>':''}</div>`).join('');
+  $('#hint').onclick=onHint;
+}
 $('#kb').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)guess(b.dataset.k)});
-document.addEventListener('keydown',e=>{if($('#game').style.display!=='flex'||$('#modal').classList.contains('open')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase();if(/^[A-ZÑ]$/.test(k))guess(k)});
-$('#hint').onclick=()=>{
+document.addEventListener('keydown',e=>{if($('#game').style.display!=='flex'||$('#modal').classList.contains('open')||e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key.toUpperCase();if(/^[A-ZÑ]$/.test(k)&&document.querySelector(`[data-k="${k}"]`))guess(k)});
+const onHint=()=>{
   if(!R||R.status!=='play'||S.hintUsed||!S.on)return;const k=Engine.hintLetter(R);if(!k)return;
   if(mode===MODES.duel){if(!Duel.payHint())return}else S.score=Math.max(0,S.score-25);
   S.hintUsed=true;$('#hint').disabled=true;guess(k,true);
 };
+buildKb(I18N.es);
 
 async function nextRound(){
   closeModal();S.on=false;S.hintUsed=false;R=null;
   resetPepe();hud();say('');$('#pista').textContent='';$('#cat').textContent='…';$('#src').textContent='';
-  document.querySelectorAll('.k').forEach(k=>{k.className=k.id==='hint'?'k hint':'k';k.disabled=false});
-  $('#hint').disabled=mode===MODES.daily;
-  $('#word').innerHTML='<span class="loading">Pepe está eligiendo una palabra…</span>';
+  buildKb(I18N.es);$('#hint').disabled=mode===MODES.daily;
+  $('#word').innerHTML=`<span class="loading">${esc(t('picking'))}</span>`;
   S.total=S.left=mode.timeFor();paintTimer();
   const w=await mode.wordFor();
+  if(!kbN&&w.w.includes('Ñ')){buildKb(true);$('#hint').disabled=mode===MODES.daily}
   R=Engine.create(w);if(mode!==MODES.daily)Words.remember(w.w);
   $('#cat').textContent=w.c;$('#pista').textContent=w.p;
-  $('#src').textContent=mode===MODES.daily?'Desafío del día · la misma palabra para todos':`Dificultad ${TIERS[tierOf(S.level)].n} · ${mode.timeFor()} segundos`;
-  $('#hint').textContent=mode===MODES.duel?`Pista: ${Duel.HINT} monedas`:'Pista −25';
+  $('#src').textContent=mode===MODES.daily?t('srcDaily'):t('srcLvl',{t:TIERS[tierOf(S.level)].n,s:mode.timeFor()});
+  $('#hint').textContent=mode===MODES.duel?t('hintCoins',{n:Duel.HINT}):t('hint');
   renderWord();S.on=true;startTimer();
   // la música siempre a su velocidad natural: acompaña sin presionar
   playTrack('zone'+(mode===MODES.daily?1:ZONES.indexOf(zoneOf(S.level))));
@@ -659,7 +714,7 @@ function drawPart(i,speed=1){
 function pepeMood(err){setMood(Engine.mood(err));$('#pepe').classList.toggle('sway',err>=4&&err<6)}
 function hud(){
   $('#lvl').textContent=mode.label();$('#score').textContent=S.score;
-  $('#streak').textContent=mode===MODES.duel?Duel.hudText():mode===MODES.daily?'diario':`racha x${mult().toFixed(2).replace(/\.?0+$/,'')}`;
+  $('#streak').textContent=mode===MODES.duel?Duel.hudText():mode===MODES.daily?t('daily'):t('streak',{m:mult().toFixed(2).replace(/\.?0+$/,'')});
   $('#lives').innerHTML=Array.from({length:mode===MODES.daily?1:0},(_,i)=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${i<S.lives?'var(--coral)':'var(--soft)'}" stroke="var(--line)" stroke-width="2"/></svg>`).join('');
 }
 
@@ -674,7 +729,7 @@ async function end(win,why){
   S.on=false;stop();stopMusic(.35);const secs=Math.max(0,Math.ceil(S.left)),r=R,gen=drawGen;
   const card=win?mode.onWin(secs):mode.onLose(why);hud();
   if(win){
-    sfx.win();party();say('¡Gracias! ¡Me salvaste!');
+    sfx.win();party();say(t('thanks'));
     for(let i=r.err+1;i<=6;i++)drawPart(i,.3);await drawQ;if(gen!==drawGen)return;
     setMood(0);$('#pepe').classList.remove('sway');$('#pepe').classList.add('jump');
   }else{
@@ -686,11 +741,11 @@ async function end(win,why){
 }
 function showResult(c,word,win){
   const acts=c.acts.map(([t,cls],i)=>`<button class="btn ${cls}" data-a="${i}">${esc(t)}</button>`).join('');
-  $('#card').innerHTML=`<h2>${esc(c.title)}</h2><p>La palabra era</p><p class="reveal">${esc(word)}</p>${c.body}
-    <div class="acts">${c.share?'<button class="btn teal" id="share">Copiar resultado</button>':''}${acts}</div>`;
+  $('#card').innerHTML=`<h2>${esc(c.title)}</h2><p>${esc(t('wordWas'))}</p><p class="reveal">${esc(word)}</p>${c.body}
+    <div class="acts">${c.share?`<button class="btn teal" id="share">${esc(t('copyRes'))}</button>`:''}${acts}</div>`;
   $('#card').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{sfx.click();c.acts[+b.dataset.a][2]()});
   if(c.share)$('#share').onclick=async e=>{const b=e.currentTarget;
-    try{await navigator.clipboard.writeText(c.share);b.textContent='¡Copiado! Pegalo donde quieras'}
+    try{await navigator.clipboard.writeText(c.share);b.textContent=t('copiedPaste')}
     catch(err){b.outerHTML=`<textarea readonly rows="4" style="width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px">${esc(c.share)}</textarea>`}};
   $('#modal').classList.add('open');($('#card').querySelector('.btn')||{}).focus?.();
 }
@@ -704,9 +759,9 @@ function party(){
   setTimeout(()=>{c({...o,particleCount:40,angle:60,spread:55,origin:{x:0,y:.7}});c({...o,particleCount:40,angle:120,spread:55,origin:{x:1,y:.7}})},180);
 }
 /* ---------- Cuentos ----------
-   Un cuento corto con humor y moraleja para cada palabra (stories.json). Aparece al adivinar y se puede saltar. */
+   Un cuento corto con humor y moraleja para cada palabra (data/stories.<idioma>.json). Aparece al adivinar y se puede saltar. */
 let storyOn=store.get('stories',true);
-const storiesP=fetch('stories.json').then(r=>r.ok?r.json():{}).catch(()=>({}));
+const storiesP=fetch(`data/stories.${LANG.id}.json`).then(r=>r.ok?r.json():{}).catch(()=>({}));
 const plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g,'');
 $('#storyToggle').checked=storyOn;
 $('#storyToggle').onchange=e=>{storyOn=e.target.checked;store.set('stories',storyOn)};
@@ -714,11 +769,11 @@ async function showStory(word,next){
   const all=await storiesP,st=all[word];
   if(!storyOn||!st)return next();
   const k=plain(word),stem=k.length>4?k.slice(0,-1):k;
-  $('#card').innerHTML=`<p class="story-k">Un cuento con la palabra</p><p class="reveal">${esc(word)}</p>
-    <p class="story" id="stTxt" aria-live="polite" title="Tocá para ver el cuento completo"></p>
-    <div id="stMoral" hidden class="moral"><b>Moraleja:</b> ${esc(st[1])}</div>
-    <div class="acts"><button class="btn teal" id="stGo" hidden>¡Seguir!</button><button class="btn alt" id="stSkip">Saltar cuento</button></div>
-    <label class="chk"><input type="checkbox" id="stOff"> No mostrar más cuentos</label>`;
+  $('#card').innerHTML=`<p class="story-k">${esc(t('storyK'))}</p><p class="reveal">${esc(word)}</p>
+    <p class="story" id="stTxt" aria-live="polite" title="${esc(t('storyTap'))}"></p>
+    <div id="stMoral" hidden class="moral"><b>${esc(t('moral'))}</b> ${esc(st[1])}</div>
+    <div class="acts"><button class="btn teal" id="stGo" hidden>${esc(t('storyGo'))}</button><button class="btn alt" id="stSkip">${esc(t('storySkip'))}</button></div>
+    <label class="chk"><input type="checkbox" id="stOff"> ${esc(t('storyOff'))}</label>`;
   $('#modal').classList.add('open');
   const box=$('#stTxt'),toks=st[0].split(/(\s+)/);let i=0,timer=null,done=false;
   const put=t=>{if(/^\s+$/.test(t)){box.append(t);return}const el=document.createElement(plain(t).includes(stem)?'mark':'span');el.textContent=t;box.append(el)};
@@ -734,11 +789,12 @@ async function showStory(word,next){
 /* ---------- Mapa de niveles ----------
    Camino con curvas de abajo hacia arriba. Cada zona cambia el paisaje; Pepe camina hasta el nivel nuevo. */
 const ZONES=[
-  {from:1,to:3,name:'Pradera',art:'a la Pradera',bg:'#A8E37E',deco:'flower',msg:'Palabras cortas para calentar'},
-  {from:4,to:7,name:'Bosque',art:'al Bosque',bg:'#5DBB73',deco:'tree',msg:'Palabras más largas y menos tiempo'},
-  {from:8,to:12,name:'Montañas',art:'a las Montañas',bg:'#BFCBDA',deco:'peak',msg:'Dificultad máxima: palabras de 9 letras o más'},
-  {from:13,to:20,name:'Volcán',art:'al Volcán',bg:'#F2A574',deco:'volcano',msg:'¡Solo 30 segundos por palabra!'},
-  {from:21,to:1e9,name:'Espacio',art:'al Espacio',bg:'#3A3F78',deco:'star',msg:'Territorio de leyendas'}];
+  {from:1,to:3,bg:'#A8E37E',deco:'flower'},
+  {from:4,to:7,bg:'#5DBB73',deco:'tree'},
+  {from:8,to:12,bg:'#BFCBDA',deco:'peak'},
+  {from:13,to:20,bg:'#F2A574',deco:'volcano'},
+  {from:21,to:1e9,bg:'#3A3F78',deco:'star'}];
+ZONES.forEach((z,i)=>{[z.name,z.art,z.msg]=t('zones')[i]});   // nombre, "a la Pradera", mensaje al llegar
 const zoneOf=l=>ZONES.find(z=>l>=z.from&&l<=z.to);
 const STEP=92;
 let mapAnim=0,lastMap=null;
@@ -772,7 +828,7 @@ function showMap({at,from=at,unlockedNow=false}){
   if(unlockedNow&&U>1)out+=`<path id="mnew" d="${seg(U-1,U)}" fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`;
   if(at!==from)out+=`<path id="mwalk" d="${segs(Math.min(at,from),Math.max(at,from))}" fill="none" stroke="none"/>`;
   for(let i=1;i<=N;i++){const p=P(i),isDone=i<U,isNext=i===U,open=i<=U;
-    out+=`<g class="node" id="n${i}" ${open?`data-l="${i}" role="button" tabindex="0" aria-label="Nivel ${i}${isDone?', '+(pr.stars[i]||0)+' estrellas':''}" style="cursor:pointer;`:'style="'}transform-box:fill-box;transform-origin:center">`;
+    out+=`<g class="node" id="n${i}" ${open?`data-l="${i}" role="button" tabindex="0" aria-label="${t('lvlAria',{n:i,s:isDone?(pr.stars[i]||0):undefined})}" style="cursor:pointer;`:'style="'}transform-box:fill-box;transform-origin:center">`;
     if(i===at)out+=`<circle cx="${p.x}" cy="${p.y}" r="31" fill="none" stroke="var(--sun)" stroke-width="5"/>`;
     out+=`<circle cx="${p.x}" cy="${p.y+4}" r="24" fill="var(--line)"/><circle cx="${p.x}" cy="${p.y}" r="24" fill="${isDone?'var(--teal)':isNext?'var(--coral)':'var(--panel)'}" stroke="var(--line)" stroke-width="3"/>`;
     out+=open?`<text x="${p.x}" y="${p.y+7}" text-anchor="middle" font-size="20" fill="#fff">${i}</text>`
@@ -791,10 +847,10 @@ function showMap({at,from=at,unlockedNow=false}){
   sc.dataset.keep='';
   // encabezado
   const z=zoneOf(at),st=pr.stars[at]||0,best=pr.pts[at];
-  $('#mTitle').textContent=`Nivel ${at}`;
-  $('#mSub').textContent=`${timeOf(at)} s · ${TIERS[tierOf(at)].n} · `+(at<U?`${'★'.repeat(st)}${'☆'.repeat(3-st)} · mejor: ${best||0} pts`:`total: ${Progress.starCount(pr)} ★`);
+  $('#mTitle').textContent=t('level',{n:at});
+  $('#mSub').textContent=`${timeOf(at)} s · ${TIERS[tierOf(at)].n} · `+(at<U?`${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${t('mapBest',{b:best||0})}`:t('mapTotal',{n:Progress.starCount(pr)}));
   $('#mZone').textContent=z.name;
-  $('#mGo').textContent=at<U?`Repetir nivel ${at}`:`Jugar nivel ${at}`;
+  $('#mGo').textContent=at<U?t('replayLvl',{n:at}):t('playLvl',{n:at});
   $('#mGo').onclick=()=>{sfx.click();mode=MODES.solo;mode.start(at);screen('game');nextRound()};
   $('#mBack').onclick=()=>{sfx.click();showHome()};
   svg.onclick=e=>{const g=e.target.closest('[data-l]');if(!g)return;const l=+g.dataset.l;if(l===at)return;sfx.click();sc.dataset.keep='1';showMap({at:l,from:at})};
@@ -803,7 +859,7 @@ function showMap({at,from=at,unlockedNow=false}){
   const arrive=()=>{
     const n=$('#n'+at);if(n){n.classList.remove('pop');void n.getBoundingClientRect();n.classList.add('pop')}
     if(at>from&&zoneOf(from)!==z){sfx.win();const b=document.createElement('div');b.className='box zbanner';
-      b.innerHTML=`<b>¡Llegaste ${esc(z.art)}!</b><span>${esc(z.msg)}</span>`;$('#map').appendChild(b);setTimeout(()=>b.remove(),3200)}
+      b.innerHTML=`<b>${esc(t('reached',{art:z.art}))}</b><span>${esc(z.msg)}</span>`;$('#map').appendChild(b);setTimeout(()=>b.remove(),3200)}
     else if(unlockedNow)play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);
   };
   const walk=$('#mwalk'),grow=$('#mnew');
@@ -827,9 +883,10 @@ let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout((
    y quien adivina compra su tiempo. Puntaje completo sin errores; cada error resta. Si falla, el que
    eligió la bolsa se lleva la mitad. Gana quien suma más puntos y sus monedas sobrantes se ahorran. */
 const BAGS=[
-  {n:'Fácil',tier:0,lvl:1,cost:2,pts:120,col:'#7DD87A'},
-  {n:'Media',tier:1,lvl:4,cost:4,pts:180,col:'#5BB8E8'},
-  {n:'Difícil',tier:2,lvl:8,cost:6,pts:300,col:'#F07C5C'}];
+  {tier:0,lvl:1,cost:2,pts:120,col:'#7DD87A'},
+  {tier:1,lvl:4,cost:4,pts:180,col:'#5BB8E8'},
+  {tier:2,lvl:8,cost:6,pts:300,col:'#F07C5C'}];
+BAGS.forEach((b,i)=>{b.n=t('bags')[i];b.low=t('bagsLow')[i]});
 const Duel={
   START:25,HINT:3,SEC_PER_COIN:5,MIN_T:15,MAX_T:90,
   st:null,me:null,net:null,playing:0,progT:null,spec:null,settled:false,
@@ -838,45 +895,46 @@ const Duel={
   g(){return this.st.p[this.st.g]},c(){return this.st.p[1-this.st.g]},
   can(i){return this.me===null||this.me===i},
   online(){return this.me!==null},
-  hudText(){return`${this.g().coins} monedas`},
+  hudText(){return t('coins',{n:this.g().coins})},
   view(h){closeModal();screen('duel');$('#duel').innerHTML=h;scrollTo(0,0)},
   head(t,sub){return`<div class="box dhead"><div><h2>${t}</h2><small>${sub}</small></div>${this.online()?'<span class="zone-tag">Online</span>':''}</div>`},
-  wallets(active){return`<div class="wallets">${this.st.p.map((p,i)=>`<div class="box wallet ${i===active?'on':''}"><b>${esc(p.name)}${this.me===i?' (vos)':''}</b><span class="big">${p.pts} pts</span><span>${this.coin}${p.coins} monedas</span></div>`).join('')}</div>`},
-  rules(){return`<div class="box rules"><b>Cómo se juega</b><ul>
-    <li>Cada uno arranca con ${this.coin}${this.START} monedas, más lo que tenga ahorrado.</li>
-    <li>Elegís la <b>bolsa</b> de palabras de tu rival y la pagás vos: fácil ${BAGS[0].cost}, media ${BAGS[1].cost} o difícil ${BAGS[2].cost} monedas.</li>
-    <li>El que adivina <b>compra su tiempo</b>: 1 moneda cada ${this.SEC_PER_COIN} segundos. La pista cuesta ${this.HINT}.</li>
-    <li>Sin errores te llevás todos los puntos de la bolsa (${BAGS.map(b=>b.pts).join(' / ')}); cada error resta. Si tu rival falla, ganás la mitad.</li>
-    <li>Gana quien sume más puntos. <b>El ganador ahorra las monedas que no gastó</b> para la próxima batalla.</li></ul></div>`},
-  roundsPicker(sel){return`<div class="seg" id="dr">${[1,2,3].map(r=>`<button aria-pressed="${r===sel}" data-r="${r}">${r} ${r>1?'rondas':'ronda'}</button>`).join('')}</div>`},
+  cn(n){return this.coin+esc(t('coins',{n}))},
+  wallets(active){return`<div class="wallets">${this.st.p.map((p,i)=>`<div class="box wallet ${i===active?'on':''}"><b>${esc(p.name)}${this.me===i?esc(t('you')):''}</b><span class="big">${p.pts} pts</span><span>${this.cn(p.coins)}</span></div>`).join('')}</div>`},
+  rules(){return`<div class="box rules"><b>${t('rulesT')}</b><ul>
+    <li>${t('rule1',{c:this.coin,n:this.START})}</li>
+    <li>${t('rule2',{a:BAGS[0].cost,b:BAGS[1].cost,x:BAGS[2].cost})}</li>
+    <li>${t('rule3',{s:this.SEC_PER_COIN,h:this.HINT})}</li>
+    <li>${t('rule4',{pts:BAGS.map(b=>b.pts).join(' / ')})}</li>
+    <li>${t('rule5')}</li></ul></div>`},
+  roundsPicker(sel){return`<div class="seg" id="dr">${[1,2,3].map(r=>`<button aria-pressed="${r===sel}" data-r="${r}">${t('rounds',{r})}</button>`).join('')}</div>`},
   bindRounds(cb){$('#dr').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;cb(+b.dataset.r);$('#dr').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}},
 
   /* ---------- menú ---------- */
   menu(){
     this.close(true);
-    this.view(`<div class="box dhead"><div><h2>Duelo de monedas</h2><small>Comprá palabras y tiempo con inteligencia</small></div></div>
+    this.view(`<div class="box dhead"><div><h2>${t('duelMenuT')}</h2><small>${t('duelMenuS')}</small></div></div>
       <div class="modes">
-        <button class="box mode on" id="dloc"><div><b>En este teléfono</b><small>Se pasan el celular por turnos</small></div><span class="tag">Jugar</span></button>
-        <button class="box mode" id="dhost"><div><b>Online: crear sala</b><small>Te damos un código para compartir con tu rival</small></div><span class="tag">Crear</span></button>
-        <button class="box mode" id="djoin"><div><b>Online: unirme</b><small>Escribí el código que te pasó tu rival</small></div><span class="tag">Unirme</span></button></div>
-      ${this.rules()}<button class="btn alt" id="dback">Menú</button>`);
+        <button class="box mode on" id="dloc"><div><b>${t('localT')}</b><small>${t('localS')}</small></div><span class="tag">${t('play')}</span></button>
+        <button class="box mode" id="dhost"><div><b>${t('hostT')}</b><small>${t('hostS')}</small></div><span class="tag">${t('create')}</span></button>
+        <button class="box mode" id="djoin"><div><b>${t('joinT')}</b><small>${t('joinS')}</small></div><span class="tag">${t('join')}</span></button></div>
+      ${this.rules()}<button class="btn alt" id="dback">${t('menu')}</button>`);
     $('#dloc').onclick=()=>{sfx.click();this.setup()};$('#dhost').onclick=()=>{sfx.click();this.hostSetup()};$('#djoin').onclick=()=>{sfx.click();this.joinSetup()};
     $('#dback').onclick=()=>{sfx.click();showHome()};
   },
 
   /* ---------- en el mismo teléfono ---------- */
   setup(){
-    const pl=this.players(),last=store.get('duelNames',['Jugador 1','Jugador 2']);let R_=store.get('duelRounds',2);
+    const P1=t('player',{n:1}),P2=t('player',{n:2}),pl=this.players(),last=store.get('duelNames',[P1,P2]);let R_=store.get('duelRounds',2);
     const known=Object.keys(pl).map(n=>`<option value="${esc(n)}">`).join('');
-    this.view(`<div class="box dhead"><div><h2>En este teléfono</h2><small>Dos jugadores, un celular</small></div></div>
-      <div class="box field"><label for="dn1">Jugador 1</label><input type="text" id="dn1" maxlength="14" list="dknown" value="${esc(last[0])}" autocomplete="off"><small id="ds1"></small>
-      <label for="dn2">Jugador 2</label><input type="text" id="dn2" maxlength="14" list="dknown" value="${esc(last[1])}" autocomplete="off"><small id="ds2"></small><datalist id="dknown">${known}</datalist></div>
-      <div class="box field"><label>Rondas</label>${this.roundsPicker(R_)}<small>En cada ronda, los dos adivinan una palabra.</small></div>
-      <div class="mfoot"><button class="btn alt" id="dback">Volver</button><button class="btn teal" id="dgo">¡Empezar duelo!</button></div>`);
-    const upd=()=>{const pl=this.players();[1,2].forEach(i=>{const sv=pl[$('#dn'+i).value.trim()]||0;$('#ds'+i).innerHTML=sv?`Tiene ${this.coin}${sv} monedas ahorradas`:'Sin ahorros todavía'})};
+    this.view(`<div class="box dhead"><div><h2>${t('localT')}</h2><small>${t('twoOne')}</small></div></div>
+      <div class="box field"><label for="dn1">${P1}</label><input type="text" id="dn1" maxlength="14" list="dknown" value="${esc(last[0])}" autocomplete="off"><small id="ds1"></small>
+      <label for="dn2">${P2}</label><input type="text" id="dn2" maxlength="14" list="dknown" value="${esc(last[1])}" autocomplete="off"><small id="ds2"></small><datalist id="dknown">${known}</datalist></div>
+      <div class="box field"><label>${t('roundsL')}</label>${this.roundsPicker(R_)}<small>${t('roundsN')}</small></div>
+      <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dgo">${t('startDuel')}</button></div>`);
+    const upd=()=>{const pl=this.players();[1,2].forEach(i=>{const sv=pl[$('#dn'+i).value.trim()]||0;$('#ds'+i).innerHTML=sv?t('hasSaved',{c:this.coin,n:esc(t('coins',{n:sv}))}):t('noSaved')})};
     $('#dn1').oninput=upd;$('#dn2').oninput=upd;upd();this.bindRounds(r=>R_=r);
     $('#dback').onclick=()=>{sfx.click();this.menu()};
-    $('#dgo').onclick=()=>{let n1=$('#dn1').value.trim()||'Jugador 1',n2=$('#dn2').value.trim()||'Jugador 2';if(n1===n2)n2+=' 2';
+    $('#dgo').onclick=()=>{let n1=$('#dn1').value.trim()||P1,n2=$('#dn2').value.trim()||P2;if(n1===n2)n2+=' 2';
       store.set('duelNames',[n1,n2]);store.set('duelRounds',R_);sfx.click();this.startLocal(n1,n2,R_)};
   },
   mk(name,sv){return{name:String(name).slice(0,14),coins:this.START+sv,saved:sv,pts:0}},
@@ -935,44 +993,44 @@ const Duel={
     }
     if(D.phase==='result'){if(!this.can(D.g))this.spectResult();return}
     if(D.phase==='end')return this.finish();
-    if(D.phase==='bag')return this.can(1-D.g)?this.bagPick():this.wait(`${esc(this.c().name)} está eligiendo tu bolsa de palabras…`);
+    if(D.phase==='bag')return this.can(1-D.g)?this.bagPick():this.wait(t('choosingBag',{c:esc(this.c().name)}));
     if(D.phase==='picking')return;
-    if(D.phase==='time')return this.can(D.g)?this.timePick():this.wait(`${esc(this.g().name)} está comprando su tiempo…`);
+    if(D.phase==='time')return this.can(D.g)?this.timePick():this.wait(t('buyingTime',{g:esc(this.g().name)}));
   },
   wait(msg){const D=this.st;
-    this.view(`${this.head(`Ronda ${D.r} de ${D.rounds}`,'Turno de tu rival')}${this.wallets(D.g)}
-      <div class="box" style="padding:22px;text-align:center"><p class="disp" style="font-size:22px;margin:0">${msg}</p><p class="note">La pantalla se actualiza sola.</p></div>
-      <button class="btn alt" id="dquit">Abandonar duelo</button>`);$('#dquit').onclick=()=>this.quit()},
+    this.view(`${this.head(t('roundOf',{r:D.r,n:D.rounds}),t('rivalTurn'))}${this.wallets(D.g)}
+      <div class="box" style="padding:22px;text-align:center"><p class="disp" style="font-size:22px;margin:0">${msg}</p><p class="note">${t('autoUpd')}</p></div>
+      <button class="btn alt" id="dquit">${t('quitDuel')}</button>`);$('#dquit').onclick=()=>this.quit()},
   bagPick(){
     const D=this.st,c=this.c(),g=this.g(),broke=c.coins<BAGS[0].cost;
-    this.view(`${this.head(`Ronda ${D.r} de ${D.rounds}`,`${esc(c.name)} elige la bolsa para ${esc(g.name)}`)}${this.wallets(1-D.g)}
-      <p style="margin:0;text-align:center"><b>${esc(c.name)}</b>, ¿qué palabra le vas a dar a <b>${esc(g.name)}</b>?</p>
+    this.view(`${this.head(t('roundOf',{r:D.r,n:D.rounds}),t('picksFor',{c:esc(c.name),g:esc(g.name)}))}${this.wallets(1-D.g)}
+      <p style="margin:0;text-align:center">${t('whichWord',{c:esc(c.name),g:esc(g.name)})}</p>
       <div class="bags">${BAGS.map((b,i)=>{const ok=c.coins>=b.cost||(broke&&i===0);return`<button class="box bag" data-b="${i}" ${ok?'':'disabled'}>
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 22q-6 26 14 28q20-2 14-28z" fill="${b.col}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M18 22q10-10 20 0" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M20 16l8 6l8-6" fill="none" stroke="var(--wood)" stroke-width="3" stroke-linecap="round"/><text x="28" y="42" text-anchor="middle" font-family="Baloo 2,system-ui" font-weight="800" font-size="13" fill="#1D2A3A">${b.pts}</text></svg>
-        <div><b>${b.n}</b><small>${['4 a 5 letras','6 a 8 letras','9 letras o más'][b.tier]} · ${b.pts} pts si no se equivoca · si falla, ganás ${b.pts/2}</small></div>
-        <span class="price">${broke&&i===0?'gratis':this.coin+b.cost}</span></button>`}).join('')}</div>
-      ${broke?`<p class="note" style="text-align:center">Te quedaste sin monedas: Pepe te regala una bolsa fácil.</p>`:''}
-      <p class="note" style="text-align:center">Más difícil cuesta más, pero si ${esc(g.name)} la resuelve, se lleva más puntos.</p>
-      <button class="btn alt" id="dquit">Abandonar duelo</button>`);
+        <div><b>${b.n}</b><small>${t('bagLen')[b.tier]} · ${t('bagInfo',{pts:b.pts,h:b.pts/2})}</small></div>
+        <span class="price">${broke&&i===0?t('free'):this.coin+b.cost}</span></button>`}).join('')}</div>
+      ${broke?`<p class="note" style="text-align:center">${t('broke')}</p>`:''}
+      <p class="note" style="text-align:center">${t('harder',{g:esc(g.name)})}</p>
+      <button class="btn alt" id="dquit">${t('quitDuel')}</button>`);
     $('#duel').querySelectorAll('[data-b]').forEach(el=>el.onclick=()=>{sfx.click();$('#duel').querySelectorAll('[data-b]').forEach(x=>x.disabled=true);this.act('bag',{i:+el.dataset.b})});
     $('#dquit').onclick=()=>this.quit();
   },
   timePick(){
     const D=this.st,g=this.g(),b=BAGS[D.bag],maxBuy=Math.min(this.MAX_T,g.coins*this.SEC_PER_COIN),free=maxBuy<this.MIN_T,hi=free?this.MIN_T:maxBuy;
     let secs=Math.min(hi,Math.max(this.MIN_T,30));
-    this.view(`${this.head(`Turno de ${esc(g.name)}`,this.online()?'Te toca adivinar':`Pasale el teléfono a ${esc(g.name)}`)}${this.wallets(D.g)}
-      <p style="margin:0;text-align:center">Te tocó una palabra <b>${b.n.toLowerCase()}</b> (${b.pts} pts sin errores, −${b.pts/6} por error).</p>
+    this.view(`${this.head(t('turnOf',{g:esc(g.name)}),this.online()?t('yourGuess'):t('handPhone',{g:esc(g.name)}))}${this.wallets(D.g)}
+      <p style="margin:0;text-align:center">${t('gotWord',{bag:b.low,pts:b.pts,d:b.pts/6})}</p>
       <div class="box timebuy"><div class="t"><span id="dsec">${secs}</span> s</div><p id="dcost" style="margin:6px 0 10px"></p>
-        <input type="range" id="drange" min="${this.MIN_T}" max="${hi}" step="5" value="${secs}" ${free?'disabled':''} aria-label="Segundos para adivinar">
-        <p class="note">${free?'No te alcanzan las monedas: Pepe te presta 15 segundos.':`Te alcanza para hasta ${hi} segundos. Lo que no gastes, si ganás, lo ahorrás.`}</p></div>
-      <div class="mfoot"><button class="btn alt" id="dquit">Abandonar</button><button class="btn teal" id="dbuy">Comprar y jugar</button></div>`);
+        <input type="range" id="drange" min="${this.MIN_T}" max="${hi}" step="5" value="${secs}" ${free?'disabled':''} aria-label="${t('secsAria')}">
+        <p class="note">${free?t('lend'):t('canAfford',{hi})}</p></div>
+      <div class="mfoot"><button class="btn alt" id="dquit">${t('quit')}</button><button class="btn teal" id="dbuy">${t('buyPlay')}</button></div>`);
     const paint=()=>{secs=+$('#drange').value;$('#dsec').textContent=secs;const cost=free?0:secs/this.SEC_PER_COIN;
-      $('#dcost').innerHTML=free?'Gratis':`Cuesta ${this.coin}<b>${cost}</b> monedas · te quedan ${g.coins-cost}`};
+      $('#dcost').innerHTML=free?t('Free'):t('costs',{c:this.coin,n:esc(t('coins',{n:cost})),l:g.coins-cost})};
     $('#drange').oninput=paint;paint();
     $('#dbuy').onclick=()=>{sfx.click();$('#dbuy').disabled=true;this.act('time',{secs})};
     $('#dquit').onclick=()=>this.quit();
   },
-  payHint(){const g=this.g();if(g.coins<this.HINT){say('No te alcanzan las monedas para la pista');return false}this.act('hint');hud();return true},
+  payHint(){const g=this.g();if(g.coins<this.HINT){say(t('noHintCoins'));return false}this.act('hint');hud();return true},
 
   /* ---------- espectador online ---------- */
   startProg(){
@@ -981,20 +1039,20 @@ const Duel={
       this.net.send({t:'prog',turn,mask:R.chars.map((c,i)=>R.got.has(R.norm[i])?c:'_').join(''),err:R.err,left:Math.max(0,Math.ceil(S.left))})},700);
   },
   spectate(){const D=this.st,g=this.g(),b=BAGS[D.bag];
-    this.view(`${this.head(`Ronda ${D.r} de ${D.rounds}`,`${esc(g.name)} está adivinando`)}${this.wallets(D.g)}
+    this.view(`${this.head(t('roundOf',{r:D.r,n:D.rounds}),t('guessing',{g:esc(g.name)}))}${this.wallets(D.g)}
       <div class="box" style="padding:18px;text-align:center">
-        <p style="margin:0">Palabra <b>${b.n.toLowerCase()}</b> · ${D.secs} segundos comprados</p>
+        <p style="margin:0">${t('specWord',{bag:b.low,s:D.secs})}</p>
         <p class="disp" id="spMask" style="font-size:clamp(26px,8vw,40px);letter-spacing:.18em;margin:14px 0;overflow-wrap:anywhere">${'_'.repeat(D.word?[...D.word.w].length:5)}</p>
-        <div class="score2"><div><b id="spErr">0</b><span>errores de 6</span></div><span></span><div><b id="spLeft">${D.secs}</b><span>segundos</span></div></div></div>
-      <p class="note" style="text-align:center">Mirás en vivo cómo le va a tu rival.</p>`);
+        <div class="score2"><div><b id="spErr">0</b><span>${t('errOf6')}</span></div><span></span><div><b id="spLeft">${D.secs}</b><span>${t('seconds')}</span></div></div></div>
+      <p class="note" style="text-align:center">${t('watchLive')}</p>`);
     if(this.spec&&this.spec.turn===D.turn)this.paintSpec();
   },
   paintSpec(){const s=this.spec;if(!$('#spMask'))return;$('#spMask').textContent=s.mask.split('').join(' ');$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left},
   spectResult(){const D=this.st,g=this.g(),c=this.c(),L=D.last,turn=D.turn;
-    this.view(`${this.head(L.win?`¡${esc(g.name)} salvó a Pepe!`:L.why==='tiempo'?'¡Se acabó el tiempo!':'¡Pobre Pepe!',`Ronda ${D.r} de ${D.rounds}`)}
-      <div class="box" style="padding:16px;text-align:center"><p style="margin:0">La palabra era</p><p class="reveal">${esc(D.word?D.word.w:'')}</p>
-      <p>${L.win?`${esc(g.name)} sumó <b>${L.pts} pts</b> con ${L.err} ${L.err===1?'error':'errores'}.`:`${esc(g.name)} no lo logró: <b>${esc(c.name)} gana ${L.pts} pts</b>.`}</p></div>
-      ${this.wallets(-1)}<button class="btn teal" id="dnext">Continuar</button>`);
+    this.view(`${this.head(L.win?t('gSaved',{g:esc(g.name)}):L.why==='tiempo'?t('timeUp'):t('poor'),t('roundOf',{r:D.r,n:D.rounds}))}
+      <div class="box" style="padding:16px;text-align:center"><p style="margin:0">${t('wordWas')}</p><p class="reveal">${esc(D.word?D.word.w:'')}</p>
+      <p>${L.win?t('gScored',{g:esc(g.name),p:L.pts,e:L.err}):t('gFailed',{g:esc(g.name),c:esc(c.name),p:L.pts})}</p></div>
+      ${this.wallets(-1)}<button class="btn teal" id="dnext">${t('cont')}</button>`);
     $('#dnext').onclick=()=>{sfx.click();$('#dnext').disabled=true;this.act('next',{turn})};
   },
 
@@ -1006,15 +1064,15 @@ const Duel={
       else{const pl=this.players();if(tie){pl[a.name]=a.coins;pl[b.name]=b.coins}else{pl[w.name]=w.coins;pl[l.name]=0}store.set('players',pl)}
       if(!tie){sfx.win();party()}
     }
-    const share=`¡Salvá a Pepe! Duelo de ${D.rounds} ${D.rounds>1?'rondas':'ronda'}${this.online()?' online':''}\n${a.name} ${a.pts} – ${b.pts} ${b.name}\n${tie?'¡Empate!':`Ganó ${w.name} y ahorró ${w.coins} monedas`}`;
-    this.view(`${this.head(tie?'¡Empate!':`¡Ganó ${esc(w.name)}!`,`Duelo de ${D.rounds} ${D.rounds>1?'rondas':'ronda'}`)}
+    const share=t('shareDuel',{r:D.rounds,online:this.online(),a:a.name,ap:a.pts,bp:b.pts,b:b.name,tie,w:w&&w.name,n:w&&w.coins});
+    this.view(`${this.head(tie?t('tie'):t('wins',{w:esc(w.name)}),t('duelOf',{r:D.rounds}))}
       <div class="box" style="padding:14px"><div class="score2"><div><b>${a.pts}</b><span>${esc(a.name)}</span></div><b style="font-size:22px">vs</b><div><b>${b.pts}</b><span>${esc(b.name)}</span></div></div>
-      <p style="text-align:center;margin:6px 0">${tie?`Empataron: cada uno ahorra sus monedas (${a.coins} y ${b.coins}).`
-        :`${esc(w.name)} guarda ${this.coin}<b>${w.coins}</b> monedas para la próxima batalla. ${esc(l.name)} pierde las ${l.coins} que le quedaban.`}</p></div>
-      <div style="display:grid;gap:10px"><button class="btn teal" id="dagain">Revancha</button><button class="btn" id="dshare" style="background:var(--sun);color:#1D2A3A">Copiar resultado</button><button class="btn alt" id="dhome">Menú</button></div>`);
+      <p style="text-align:center;margin:6px 0">${tie?t('tieB',{a:a.coins,b:b.coins})
+        :t('winB',{w:esc(w.name),c:this.coin,n:esc(t('coins',{n:w.coins})),l:esc(l.name),m:l.coins})}</p></div>
+      <div style="display:grid;gap:10px"><button class="btn teal" id="dagain">${t('rematch')}</button><button class="btn" id="dshare" style="background:var(--sun);color:#1D2A3A">${t('copyRes')}</button><button class="btn alt" id="dhome">${t('menu')}</button></div>`);
     $('#dagain').onclick=()=>{sfx.click();if(this.online())this.askRematch();else this.startLocal(a.name,b.name,D.rounds)};
     $('#dhome').onclick=()=>{sfx.click();this.close(true);showHome()};
-    $('#dshare').onclick=async e=>{const btn=e.currentTarget;try{await navigator.clipboard.writeText(share);btn.textContent='¡Copiado!'}catch(err){btn.outerHTML=`<textarea readonly rows="3" style="width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px">${esc(share)}</textarea>`}};
+    $('#dshare').onclick=async e=>{const btn=e.currentTarget;try{await navigator.clipboard.writeText(share);btn.textContent=t('copied')}catch(err){btn.outerHTML=`<textarea readonly rows="3" style="width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px">${esc(share)}</textarea>`}};
   },
   quit(){
     if(this.online()){this.restoreOnline();this.close(true)}
@@ -1027,60 +1085,60 @@ const Duel={
   peerOpts(){const q=new URLSearchParams(location.search).get('peer');   // ?peer=host:puerto solo para pruebas con servidor propio
     if(!q)return{debug:0};const[h,pt]=q.split(':');return{host:h,port:+pt||9000,path:'/',secure:false,debug:0}},
   loadPeer(){if(window.Peer)return Promise.resolve(true);return new Promise(ok=>{const sc=document.createElement('script');sc.src='vendor/peerjs.min.js';sc.onload=()=>ok(!!window.Peer);sc.onerror=()=>ok(false);document.head.appendChild(sc)})},
-  netError(msg){this.close(false);this.view(`<div class="box dhead"><div><h2>Ups, no se pudo conectar</h2><small>Modo online</small></div></div>
-    <div class="box" style="padding:18px"><p style="margin-top:0">${msg}</p><p class="note">El modo online necesita internet y funciona en la versión publicada del juego (por ejemplo en GitHub Pages). En la vista previa de Claude no está disponible.</p></div>
-    <div class="mfoot"><button class="btn alt" id="dback">Volver</button><button class="btn teal" id="dloc2">Jugar en este teléfono</button></div>`);
+  netError(msg){this.close(false);this.view(`<div class="box dhead"><div><h2>${t('netErrT')}</h2><small>${t('online')}</small></div></div>
+    <div class="box" style="padding:18px"><p style="margin-top:0">${msg}</p><p class="note">${t('netNote')}</p></div>
+    <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dloc2">${t('playHere')}</button></div>`);
     $('#dback').onclick=()=>{sfx.click();this.menu()};$('#dloc2').onclick=()=>{sfx.click();this.setup()}},
-  nameField(){return`<label for="dmyname">Tu nombre</label><input type="text" id="dmyname" maxlength="14" value="${esc(store.get('myName',''))}" placeholder="Ej.: Ana" autocomplete="off">
-    <small>Tus ahorros online: ${this.coin}${store.get('onlineSavings',0)} monedas</small>`},
-  myName(){const n=($('#dmyname').value.trim()||'Jugador').slice(0,14);store.set('myName',n);return n},
+  nameField(){return`<label for="dmyname">${t('yourName')}</label><input type="text" id="dmyname" maxlength="14" value="${esc(store.get('myName',''))}" placeholder="${esc(t('namePh'))}" autocomplete="off">
+    <small>${t('onlineSav',{c:this.coin,n:esc(t('coins',{n:store.get('onlineSavings',0)}))})}</small>`},
+  myName(){const n=($('#dmyname').value.trim()||t('defName')).slice(0,14);store.set('myName',n);return n},
   hostSetup(){
     let R_=store.get('duelRounds',2);
-    this.view(`<div class="box dhead"><div><h2>Crear sala online</h2><small>Tu rival se une con un código</small></div></div>
+    this.view(`<div class="box dhead"><div><h2>${t('hostSetT')}</h2><small>${t('hostSetS')}</small></div></div>
       <div class="box field">${this.nameField()}</div>
-      <div class="box field"><label>Rondas</label>${this.roundsPicker(R_)}</div>
-      <div class="mfoot"><button class="btn alt" id="dback">Volver</button><button class="btn teal" id="dgo">Crear sala</button></div>`);
+      <div class="box field"><label>${t('roundsL')}</label>${this.roundsPicker(R_)}</div>
+      <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dgo">${t('createRoom')}</button></div>`);
     this.bindRounds(r=>R_=r);$('#dback').onclick=()=>{sfx.click();this.menu()};
-    $('#dgo').onclick=async()=>{sfx.click();const name=this.myName();store.set('duelRounds',R_);$('#dgo').disabled=true;$('#dgo').textContent='Creando…';
-      if(!await this.loadPeer())return this.netError('No se pudo cargar el módulo online.');
+    $('#dgo').onclick=async()=>{sfx.click();const name=this.myName();store.set('duelRounds',R_);$('#dgo').disabled=true;$('#dgo').textContent=t('creating');
+      if(!await this.loadPeer())return this.netError(t('errModule'));
       this.openHost(name,R_,0)};
   },
   openHost(name,rounds,tries){
     const code=Array.from({length:4},()=>this.CODE_CHARS[Math.floor(Math.random()*this.CODE_CHARS.length)]).join('');
-    let peer;try{peer=new Peer('salvapepe-'+code,this.peerOpts())}catch(e){return this.netError('Tu navegador no permite conexiones online.')}
+    let peer;try{peer=new Peer('salvapepe-'+code,this.peerOpts())}catch(e){return this.netError(t('errBrowser'))}
     this.net={host:true,peer,conn:null,code,name,rounds,send:m=>{const c=this.net&&this.net.conn;if(c&&c.open)try{c.send(m)}catch(e){}}};
-    const to=setTimeout(()=>{if(this.net&&!this.net.ready)this.netError('El servidor de salas no respondió.')},10000);
+    const to=setTimeout(()=>{if(this.net&&!this.net.ready)this.netError(t('errServer'))},10000);
     peer.on('open',()=>{clearTimeout(to);this.net.ready=true;this.lobby()});
     peer.on('error',e=>{clearTimeout(to);if(e.type==='unavailable-id'&&tries<4){peer.destroy();return this.openHost(name,rounds,tries+1)}
-      if(!this.st||this.st.phase==='end')this.netError('No se pudo abrir la sala ('+esc(e.type||'error')+').');else this.lost()});
+      if(!this.st||this.st.phase==='end')this.netError(t('errOpen',{e:esc(e.type||'error')}));else this.lost()});
     peer.on('connection',conn=>{
       if(this.net.conn){conn.on('open',()=>{conn.send({t:'full'});setTimeout(()=>conn.close(),300)});return}
       this.net.conn=conn;conn.on('open',()=>this.beat(conn));conn.on('data',m=>this.onMsg(m));conn.on('close',()=>this.lost());
     });
   },
   lobby(){const n=this.net;
-    this.view(`<div class="box dhead"><div><h2>Sala creada</h2><small>Esperando a tu rival…</small></div><span class="zone-tag">Online</span></div>
-      <div class="box" style="padding:20px;text-align:center"><p style="margin:0">Pasale este código a tu rival:</p>
+    this.view(`<div class="box dhead"><div><h2>${t('roomT')}</h2><small>${t('waitRival')}</small></div><span class="zone-tag">Online</span></div>
+      <div class="box" style="padding:20px;text-align:center"><p style="margin:0">${t('giveCode')}</p>
         <p class="disp" style="font-size:clamp(56px,18vw,84px);letter-spacing:.12em;margin:8px 0">${n.code}</p>
-        <button class="btn" id="dcopy" style="background:var(--sun);color:#1D2A3A">Copiar código</button>
-        <p class="note">Tu rival abre el juego, elige "Jugador vs jugador" → "Online: unirme" y escribe el código.</p></div>
-      <button class="btn alt" id="dcancel">Cancelar</button>`);
-    $('#dcopy').onclick=async e=>{try{await navigator.clipboard.writeText(n.code);e.currentTarget.textContent='¡Copiado!'}catch(err){}};
+        <button class="btn" id="dcopy" style="background:var(--sun);color:#1D2A3A">${t('copyCode')}</button>
+        <p class="note">${t('howJoin')}</p></div>
+      <button class="btn alt" id="dcancel">${t('cancel')}</button>`);
+    $('#dcopy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(n.code);b.textContent=t('copied')}catch(err){}};
     $('#dcancel').onclick=()=>{sfx.click();this.close(true);this.menu()};
   },
   joinSetup(){
-    this.view(`<div class="box dhead"><div><h2>Unirme a una sala</h2><small>Pedile el código a tu rival</small></div></div>
-      <div class="box field">${this.nameField()}<label for="dcode">Código de la sala</label>
+    this.view(`<div class="box dhead"><div><h2>${t('joinSetT')}</h2><small>${t('joinSetS')}</small></div></div>
+      <div class="box field">${this.nameField()}<label for="dcode">${t('roomCode')}</label>
         <input type="text" id="dcode" maxlength="4" autocomplete="off" autocapitalize="characters" placeholder="ABCD" style="text-transform:uppercase;letter-spacing:.3em;font-size:24px;text-align:center"></div>
-      <div class="mfoot"><button class="btn alt" id="dback">Volver</button><button class="btn teal" id="dgo">Unirme</button></div>`);
+      <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dgo">${t('join')}</button></div>`);
     $('#dback').onclick=()=>{sfx.click();this.menu()};
     $('#dgo').onclick=async()=>{const code=$('#dcode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
-      if(code.length!==4){$('#dcode').focus();return}sfx.click();const name=this.myName();$('#dgo').disabled=true;$('#dgo').textContent='Conectando…';
-      if(!await this.loadPeer())return this.netError('No se pudo cargar el módulo online.');
-      let peer;try{peer=new Peer(this.peerOpts())}catch(e){return this.netError('Tu navegador no permite conexiones online.')}
+      if(code.length!==4){$('#dcode').focus();return}sfx.click();const name=this.myName();$('#dgo').disabled=true;$('#dgo').textContent=t('connecting');
+      if(!await this.loadPeer())return this.netError(t('errModule'));
+      let peer;try{peer=new Peer(this.peerOpts())}catch(e){return this.netError(t('errBrowser'))}
       this.net={host:false,peer,conn:null,code,name,send:m=>{const c=this.net&&this.net.conn;if(c&&c.open)try{c.send(m)}catch(e){}}};
-      const to=setTimeout(()=>{if(this.net&&!this.st)this.netError(`No encontré la sala ${esc(code)}. Revisá el código y que tu rival tenga la sala abierta.`)},12000);
-      peer.on('error',e=>{clearTimeout(to);if(!this.st)this.netError(e.type==='peer-unavailable'?`No existe la sala ${esc(code)}. Revisá el código.`:'No se pudo conectar ('+esc(e.type||'error')+').');else this.lost()});
+      const to=setTimeout(()=>{if(this.net&&!this.st)this.netError(t('errNotFound',{code:esc(code)}))},12000);
+      peer.on('error',e=>{clearTimeout(to);if(!this.st)this.netError(e.type==='peer-unavailable'?t('errNoRoom',{code:esc(code)}):t('errConn',{e:esc(e.type||'error')}));else this.lost()});
       peer.on('open',()=>{const conn=peer.connect('salvapepe-'+code,{reliable:true});this.net.conn=conn;
         conn.on('open',()=>{this.beat(conn);const sv=store.get('onlineSavings',0);store.set('onlineSavings',0);this.inPlay=sv;conn.send({t:'hello',name,savings:sv})});
         conn.on('data',m=>{clearTimeout(to);this.onMsg(m)});conn.on('close',()=>this.lost())});
@@ -1096,7 +1154,7 @@ const Duel={
     if(this.net.host){
       if(m.t==='hello'&&!this.st){
         const mySv=store.get('onlineSavings',0);store.set('onlineSavings',0);this.inPlay=mySv;
-        const gsv=Math.max(0,Math.min(999,m.savings|0)),gname=String(m.name||'Rival').slice(0,14)||'Rival';
+        const gsv=Math.max(0,Math.min(999,m.savings|0)),gname=String(m.name||t('rival')).slice(0,14)||t('rival');
         this.me=0;this.settled=false;this.st=this.newState([this.mk(this.net.name,mySv),this.mk(gname===this.net.name?gname+' 2':gname,gsv)],this.net.rounds);
         this.net.send({t:'state',st:this.st,you:1});this.render();
       }else if(m.t==='act')this.apply(String(m.type),m.data||{},1);
@@ -1106,13 +1164,13 @@ const Duel={
       if(m.t==='state'&&m.st&&Array.isArray(m.st.p)){if(m.you!==undefined)this.me=m.you;if(this.me===null)this.me=1;
         const fresh=!this.st||m.st.turn<this.st.turn;if(fresh)this.settled=false;this.st=m.st;this.render()}
       else if(m.t==='prog')this.onProg(m);
-      else if(m.t==='full')this.netError('Esa sala ya tiene dos jugadores.');
+      else if(m.t==='full')this.netError(t('full'));
     }
   },
   onProg(m){if(!this.st||m.turn!==this.st.turn)return;this.spec={turn:m.turn,mask:String(m.mask||''),err:m.err|0,left:m.left|0};this.paintSpec()},
   askRematch(){const sv=store.get('onlineSavings',0);
-    this.view(`${this.head('Revancha','Esperando a tu rival…')}<div class="box" style="padding:20px;text-align:center"><p class="disp" style="font-size:22px;margin:0">Le avisamos a tu rival. Cuando también toque "Revancha", empieza el duelo.</p></div>
-      <button class="btn alt" id="dhome">Salir</button>`);
+    this.view(`${this.head(t('rematch'),t('waitRival'))}<div class="box" style="padding:20px;text-align:center"><p class="disp" style="font-size:22px;margin:0">${t('rematchWait')}</p></div>
+      <button class="btn alt" id="dhome">${t('exit')}</button>`);
     $('#dhome').onclick=()=>{sfx.click();this.close(true);showHome()};
     if(this.net.host)this.onRematch({savings:sv},0);else{store.set('onlineSavings',0);this.inPlay=sv;this.net.send({t:'rematch',savings:sv})}
   },
@@ -1124,9 +1182,9 @@ const Duel={
   restoreOnline(){if(this.inPlay!==undefined&&(!this.st||this.st.phase!=='end')){store.set('onlineSavings',(store.get('onlineSavings',0))+this.inPlay);this.inPlay=undefined}},
   lost(){if(!this.net)return;const ended=this.st&&this.st.phase==='end';this.restoreOnline();this.close(false);
     if(ended&&$('#duel').style.display==='flex')return;
-    stop();closeModal();this.view(`<div class="box dhead"><div><h2>Se cortó la conexión</h2><small>Modo online</small></div></div>
-      <div class="box" style="padding:18px"><p style="margin:0">Tu rival se desconectó o se perdió la señal. Tus ahorros quedaron como estaban antes del duelo.</p></div>
-      <button class="btn teal" id="dhome">Menú</button>`);$('#dhome').onclick=()=>{sfx.click();showHome()}},
+    stop();closeModal();this.view(`<div class="box dhead"><div><h2>${t('lostT')}</h2><small>${t('online')}</small></div></div>
+      <div class="box" style="padding:18px"><p style="margin:0">${t('lostB')}</p></div>
+      <button class="btn teal" id="dhome">${t('menu')}</button>`);$('#dhome').onclick=()=>{sfx.click();showHome()}},
   close(reset){clearInterval(this.progT);const n=this.net;this.net=null;if(n){clearInterval(n.hb);try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
     this.hold=false;if(reset){this.me=null;this.st=null;this.playing=0;this.spec=null}}
 };
@@ -1137,10 +1195,10 @@ MODES.duel={
   async wordFor(){return{...Duel.st.word}},
   card(win,why){
     const D=Duel.st,g=Duel.g(),c=Duel.c(),b=BAGS[D.bag],L=D.last||{},turn=D.turn;
-    const acts=[['Continuar','teal',()=>{Duel.hold=false;if(Duel.st.turn!==turn||Duel.st.phase!=='result')Duel.render();else Duel.act('next',{turn})}]];
-    if(win)return{title:`¡${g.name} salvó a Pepe!`,body:`<div class="rows"><div><span>Bolsa ${b.n.toLowerCase()}</span><b>${b.pts}</b></div><div><span>Errores (${L.err} × −${b.pts/6})</span><b>−${b.pts-L.pts}</b></div>
-      <div class="tot"><span>Suma</span><b>+${L.pts} pts</b></div></div>${L.err===0?'<p><b>¡Sin errores: todos los puntos!</b></p>':''}${Duel.wallets(D.g)}`,acts};
-    return{title:why==='tiempo'?'¡Se acabó el tiempo!':'¡Pobre Pepe!',body:`<p>${esc(g.name)} no lo logró. <b>${esc(c.name)} gana ${b.pts/2} puntos</b> por elegir bien la bolsa.</p>${Duel.wallets(D.g)}`,acts};
+    const acts=[[t('cont'),'teal',()=>{Duel.hold=false;if(Duel.st.turn!==turn||Duel.st.phase!=='result')Duel.render();else Duel.act('next',{turn})}]];
+    if(win)return{title:t('gSaved',{g:g.name}),body:`<div class="rows"><div><span>${t('bagRow',{bag:LANG.id==='en'?b.n:b.low})}</span><b>${b.pts}</b></div><div><span>${t('errRow',{e:L.err,d:b.pts/6})}</span><b>−${b.pts-L.pts}</b></div>
+      <div class="tot"><span>${t('sum')}</span><b>+${L.pts} pts</b></div></div>${L.err===0?`<p><b>${t('perfect')}</b></p>`:''}${Duel.wallets(D.g)}`,acts};
+    return{title:why==='tiempo'?t('timeUp'):t('poor'),body:`<p>${t('failB',{g:esc(g.name),c:esc(c.name),p:b.pts/2})}</p>${Duel.wallets(D.g)}`,acts};
   },
   onWin(){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:true,err:R.err,turn:Duel.st.turn});return this.card(true)},
   onLose(why){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:false,err:R.err,why,turn:Duel.st.turn});return this.card(false,why)}

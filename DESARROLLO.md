@@ -15,8 +15,20 @@ El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y
 
 Solo funciona en la versión publicada (por ejemplo, GitHub Pages), no abriendo `index.html` como archivo local.
 
+## Idiomas
+- Inglés es el idioma por defecto. El español va por país: `es-UY` (Uruguay), `es-AR` (Argentina), `es-MX` (México), `es-ES` (España) y `es-419` (Latinoamérica neutro).
+- Los textos de la interfaz están en `i18n.js`. Hay un diccionario base en voseo (`es`, para Uruguay y Argentina), una capa de cambios en tuteo (`es_tu`, para México y Latinoamérica) y otra para España (`es_ES`). Para cambiar un texto, buscá su clave en ese archivo.
+- La elección se guarda en el teléfono. Para probar un idioma sin tocar nada, agregá `?lang=es-MX` (u otro código) a la dirección.
+- El online usa las palabras del idioma de quien crea la sala. Si la palabra tiene Ñ y el rival juega en inglés, a su teclado se le agrega la Ñ.
+
 ## Agregar o cambiar palabras
-`words.json` es una lista de textos con el formato `PALABRA|Categoría|Pista`. La dificultad sale sola según el largo: hasta 5 letras es fácil, de 6 a 8 es media y de 9 en adelante es difícil. Usá mayúsculas, tildes y Ñ, sin espacios. Si agregás una palabra, sumale su cuento en `stories.json` con el formato `"PALABRA": ["cuento", "moraleja"]`. Si no tiene cuento, simplemente no se muestra.
+Cada idioma tiene dos archivos en la carpeta `data/`:
+- `data/words.<idioma>.json`: una lista de textos con el formato `PALABRA|Categoría|Pista`.
+- `data/stories.<idioma>.json`: los cuentos, con el formato `"PALABRA": ["cuento", "moraleja"]`.
+
+La dificultad sale sola según el largo: hasta 5 letras es fácil, de 6 a 8 es media y de 9 en adelante es difícil. En español usá mayúsculas, tildes y Ñ; en inglés, solo A–Z. Sin espacios. El cuento tiene que incluir la palabra, porque el juego la resalta. Si una palabra no tiene cuento, simplemente no se muestra.
+
+Si agregás un archivo de datos nuevo, sumalo también a la lista `APP` de `sw.js` para que funcione sin conexión.
 
 ## Cómo está organizado el código (para sumar modos)
 Todo está en `index.html`, en cinco bloques:
