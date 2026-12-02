@@ -4,6 +4,7 @@
    - es      : español rioplatense con voseo (Uruguay, Argentina)
    - es_tu   : cambios para tuteo (México, Latinoamérica neutro)
    - es_ES   : cambios para España (tú, vosotros, móvil…)
+   - es_VE, es_CU: detalles de Venezuela y Cuba, sobre el tuteo
    Los textos pueden ser funciones para manejar plurales. {x} se reemplaza por el parámetro x. */
 (function(){
 const LANGS=[
@@ -12,6 +13,8 @@ const LANGS=[
   {id:'es-AR', name:'Español · Argentina',  flag:'🇦🇷', html:'es-AR',  chain:['es']},
   {id:'es-MX', name:'Español · México',     flag:'🇲🇽', html:'es-MX',  chain:['es_tu','es']},
   {id:'es-ES', name:'Español · España',     flag:'🇪🇸', html:'es-ES',  chain:['es_ES','es_tu','es']},
+  {id:'es-VE', name:'Español · Venezuela',  flag:'🇻🇪', html:'es-VE',  chain:['es_VE','es_tu','es']},
+  {id:'es-CU', name:'Español · Cuba',       flag:'🇨🇺', html:'es-CU',  chain:['es_CU','es_tu','es']},
   {id:'es-419',name:'Español · Latinoamérica',flag:'🌎',html:'es-419', chain:['es_tu','es']}];
 const pl=(n,one,many)=>n===1?one:many;
 
@@ -276,6 +279,18 @@ D.es_ES={
   rematchWait:'Hemos avisado a tu rival. Cuando también toque “Revancha”, empieza el duelo.',
   lostB:'Tu rival se ha desconectado o se ha perdido la señal. Tus ahorros han vuelto a como estaban antes del duelo.',
   joinS:'Escribe el código que te ha dado tu rival'
+};
+
+// Venezuela: tuteo, con expresiones de allá
+D.es_VE={
+  happy:['¡Chévere!','¡Eso es!','¡Fino!','¡Pepe respira!','¡Épale, qué bien!']
+};
+// Cuba: tuteo; el teléfono es el móvil
+D.es_CU={
+  happy:['¡Qué bien!','¡Tremendo!','¡Eso!','¡Pepe respira!','¡Durísimo!'],
+  install:'Instalar en mi móvil',
+  localT:'En este móvil',localS:'Se pasan el móvil por turnos',twoOne:'Dos jugadores, un móvil',
+  handPhone:'Pásale el móvil a {g}',playHere:'Jugar en este móvil'
 };
 
 const params=new URLSearchParams(location.search).get('lang');

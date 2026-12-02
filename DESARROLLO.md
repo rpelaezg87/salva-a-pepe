@@ -16,8 +16,8 @@ El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y
 Solo funciona en la versión publicada (por ejemplo, GitHub Pages), no abriendo `index.html` como archivo local.
 
 ## Idiomas
-- Inglés es el idioma por defecto. El español va por país: `es-UY` (Uruguay), `es-AR` (Argentina), `es-MX` (México), `es-ES` (España) y `es-419` (Latinoamérica neutro).
-- Los textos de la interfaz están en `i18n.js`. Hay un diccionario base en voseo (`es`, para Uruguay y Argentina), una capa de cambios en tuteo (`es_tu`, para México y Latinoamérica) y otra para España (`es_ES`). Para cambiar un texto, buscá su clave en ese archivo.
+- Inglés es el idioma por defecto. El español va por país: `es-UY` (Uruguay), `es-AR` (Argentina), `es-MX` (México), `es-ES` (España), `es-VE` (Venezuela), `es-CU` (Cuba) y `es-419` (Latinoamérica neutro).
+- Los textos de la interfaz están en `i18n.js`. Hay un diccionario base en voseo (`es`, para Uruguay y Argentina), una capa de cambios en tuteo (`es_tu`, para México, Venezuela, Cuba y Latinoamérica), otra para España (`es_ES`) y detalles propios de Venezuela (`es_VE`) y Cuba (`es_CU`). Para cambiar un texto, buscá su clave en ese archivo.
 - La elección se guarda en el teléfono. Para probar un idioma sin tocar nada, agregá `?lang=es-MX` (u otro código) a la dirección.
 - El online usa las palabras del idioma de quien crea la sala. Si la palabra tiene Ñ y el rival juega en inglés, a su teclado se le agrega la Ñ.
 

@@ -1,12 +1,12 @@
 // Service worker de ¡Salvá a Pepe!
 // Guarda el juego en el teléfono para que funcione sin conexión.
 // Al publicar una versión nueva, cambiá VERSION para que los teléfonos la actualicen.
-const VERSION = 'pepe-v15';
+const VERSION = 'pepe-v16';
 const APP = [
   './',
   './index.html',
   './i18n.js',
-  ...['en','es-UY','es-AR','es-MX','es-ES','es-419'].flatMap(l => ['./data/words.' + l + '.json', './data/stories.' + l + '.json']),
+  ...['en','es-UY','es-AR','es-MX','es-ES','es-VE','es-CU','es-419'].flatMap(l => ['./data/words.' + l + '.json', './data/stories.' + l + '.json']),
   './manifest.webmanifest',
   './confetti.browser.js',
   './vendor/peerjs.min.js',

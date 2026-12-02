@@ -20,7 +20,7 @@ Volvé a correrlo cada vez que agregues o cambies palabras.
 import json, sys, unicodedata, pathlib
 
 DATA = pathlib.Path(__file__).resolve().parent.parent / 'data'
-LANGS = ['en', 'es-UY', 'es-AR', 'es-MX', 'es-ES', 'es-419']
+LANGS = ['en', 'es-UY', 'es-AR', 'es-MX', 'es-ES', 'es-VE', 'es-CU', 'es-419']
 FREQ = {'en': 'ETAOINSHRDLCUMWFGYPBVKJXQZ', 'es': 'EAOSRNIDLCTUMPBGVYQHFZJÑXKW'}
 SHARE = (.28, .52, .20)
 MAXERR = 6

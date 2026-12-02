@@ -1147,35 +1147,50 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
   const slide=async(d,inn)=>{if(R0||!d)return;const a=svg.animate(inn?[{transform:`translateY(${-d*30}%)`,opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:`translateY(${d*30}%)`,opacity:0}],{duration:inn?340:260,easing:inn?'ease-out':'ease-in',fill:'forwards'});await a.finished.catch(()=>{});if(inn)a.cancel()};
   const pop=()=>{const n=$('#n'+at);if(n){n.classList.remove('pop');void n.getBoundingClientRect();n.classList.add('pop')}};
   let c;
-  if(unlockedNow&&pf+1===pa&&at===pageInfo(pa).from&&!R0){
-    // 1) en la página vieja, Pepe camina hasta la unión de arriba y la cruza
-    const old=pageInfo(pf);mapHead(from,pr,U);c=drawPage(old,{at:from,U,pr,doneTo,grow:old.to-old.from+1,walk:[[old.to-old.from+1,old.to-old.from+2]]});
-    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);hideStars(from);if(!await popStars(from))return;if(!await walkPath(c,$('#mwalk'),{grow:g}))return;
-    const k=c.kTop,G=c.gT;
-    if(k==='bridge'){const br=$('#lkTopBr');br.classList.add('lk-wobble');play(...[.4,,90,.02,.12,.12,1,2,-3]);splash(G);
-      if(!await line(c,G,{x:G.x,y:-40},950))return;br.classList.remove('lk-wobble')}
-    else if(k==='tunnel'){const rk=$('#lkTopRk');rk.classList.add('lk-rumble');play(...[.5,,120,.05,.2,.3,1,2,-2]);puff(G.x,G.y-32,{n:7,col:'#7A716A',r:[1.5,3],dx:22,dy:42,dur:900});
-      if(!await tw(520,e=>c.place(G.x,G.y-8*e,{s:1-.6*e,o:1-e})))return;puff(G.x,G.y+8,{n:9,dx:26,dy:-14});if(!await tw(400,()=>{}))return;rk.classList.remove('lk-rumble')}
-    else if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$('#lkTopMove'),dx=c.W*1.15,dy=dx*c.slope;
-      if(!await tw(1700,e=>m.setAttribute('transform',`translate(${dx*ein(e)} ${dy*ein(e)}) rotate(${(Math.sin(e*Math.PI*5)*9).toFixed(1)} ${G.x} ${G.y-40})`)))return}
-    else if(k==='rocket'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));const m=$('#lkTopMove');$('#lkTopFlame').style.display='';play(...[1.2,,60,.2,.8,.6,4,.6,,,,,,.5,,.3]);puff(G.x,G.y+8,{n:14,col:'#E4DDD3',r:[5,11],dx:55,dy:-10,dur:1300});quake(1100);
-      if(!await tw(520,e=>m.setAttribute('transform',`translate(${Math.sin(e*70)*1.6} 0)`)))return;if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${-(c.H+140)*ein(e)})`)))return}
-    else{play(...[.6,,300,.05,.4,.4,,1.5,9]);portalPulse('#lkTopPt',G);if(!await tw(720,e=>c.place(G.x,G.y,{s:1-e,r:e*540,o:1-e*.5})))return}
-    // 2) cambio de página
-    await slide(1,false);if(!alive())return;
-    const nw=pageInfo(pa);c=drawPage(nw,{at,U,pr,doneTo,grow:0,walk:[[0,1]],lockAt:at});mapHead(at,pr,U);const g2=prepGrow(),B=c.gB;c.place(B.x,B.y,{o:0});
-    // la cabina o el cohete arrancan fuera de su lugar, así la página entra sin saltos
-    if(k==='cable'){const dx=-c.W*1.15;$('#lkBotMove').setAttribute('transform',`translate(${dx} ${dx*c.slope})`)}
-    if(k==='rocket')$('#lkBotMove').setAttribute('transform','translate(0 280)');
-    await slide(1,true);if(!alive())return;
-    // 3) Pepe llega por la unión de abajo y camina hasta el nivel nuevo
-    if(k==='bridge'){const br=$('#lkBotBr');br.classList.add('lk-wobble');splash(B);if(!await line(c,{x:B.x,y:c.H+40},B,950))return;br.classList.remove('lk-wobble')}
-    else if(k==='tunnel'){const rk=$('#lkBotRk');rk.classList.add('lk-rumble');puff(B.x,B.y-6,{n:9,dx:26,dy:-16});if(!await tw(520,e=>c.place(B.x,B.y+8*(1-e),{s:.4+.6*e,o:e})))return;rk.classList.remove('lk-rumble')}
-    else if(k==='cable'){const m=$('#lkBotMove'),dx=-c.W*1.15,dy=dx*c.slope;if(!await tw(1700,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q}) rotate(${(Math.sin(e*Math.PI*6)*10*(1-e)).toFixed(1)} ${B.x} ${B.y-40})`)}))return;await tw(250,e=>c.place(B.x,B.y,{o:e}))}
-    else if(k==='rocket'){const m=$('#lkBotMove'),f=$('#lkBotFlame');f.style.display='';if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${280*(1-eout(e))})`)))return;f.style.display='none';puff(B.x,B.y+8,{n:12,col:'#E4DDD3',r:[4,9],dx:50,dy:-8,dur:1100});quake(300);await tw(320,e=>c.place(B.x,B.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
-    else{portalPulse('#lkBotPt',B);if(!await tw(720,e=>c.place(B.x,B.y,{s:e,r:(1-e)*540,o:e})))return}
-    if(!await unlockNode(c))return;if(!await walkPath(c,$('#mwalk'),{grow:g2}))return;
-    pop();sfx.win();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
+  // salir de la página por una unión (up: por la de arriba, hacia la zona siguiente; si no, por la de abajo)
+  const exitVia=async(c,k,up)=>{const G=up?c.gT:c.gB,pre=up?'#lkTop':'#lkBot';
+    if(k==='bridge'){const br=$(pre+'Br');br.classList.add('lk-wobble');play(...[.4,,90,.02,.12,.12,1,2,-3]);splash(G);
+      if(!await line(c,G,{x:G.x,y:up?-40:c.H+40},950))return false;br.classList.remove('lk-wobble');return true}
+    if(k==='tunnel'){const rk=$(pre+'Rk');rk.classList.add('lk-rumble');play(...[.5,,120,.05,.2,.3,1,2,-2]);puff(G.x,up?G.y-32:G.y+32,{n:7,col:'#7A716A',r:[1.5,3],dx:22,dy:up?42:-30,dur:900});
+      if(!await tw(520,e=>c.place(G.x,G.y+(up?-8:8)*e,{s:1-.6*e,o:1-e})))return false;puff(G.x,G.y+(up?8:-8),{n:9,dx:26,dy:up?-14:14});if(!await tw(400,()=>{}))return false;rk.classList.remove('lk-rumble');return true}
+    if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$(pre+'Move'),dx=(up?1:-1)*c.W*1.15,dy=dx*c.slope;
+      return tw(1700,e=>m.setAttribute('transform',`translate(${dx*ein(e)} ${dy*ein(e)}) rotate(${(Math.sin(e*Math.PI*5)*9).toFixed(1)} ${G.x} ${G.y-40})`))}
+    if(k==='rocket'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));const m=$(pre+'Move');$(pre+'Flame').style.display='';play(...[1.2,,60,.2,.8,.6,4,.6,,,,,,.5,,.3]);puff(G.x,G.y+8,{n:14,col:'#E4DDD3',r:[5,11],dx:55,dy:-10,dur:1300});quake(1100);
+      if(!await tw(520,e=>m.setAttribute('transform',`translate(${Math.sin(e*70)*1.6} 0)`)))return false;
+      return tw(1300,e=>m.setAttribute('transform',`translate(0 ${(up?-(c.H+140):c.H+140)*ein(e)})`))}
+    play(...[.6,,300,.05,.4,.4,,1.5,9]);portalPulse(pre+'Pt',G);return tw(720,e=>c.place(G.x,G.y,{s:1-e,r:e*540,o:1-e*.5}))};
+  // la cabina o el cohete esperan fuera de su lugar antes de que entre la página nueva
+  const preset=(c,k,up)=>{const pre=up?'#lkBot':'#lkTop';
+    if(k==='cable'){const dx=(up?-1:1)*c.W*1.15;$(pre+'Move').setAttribute('transform',`translate(${dx} ${dx*c.slope})`)}
+    if(k==='rocket')$(pre+'Move').setAttribute('transform',`translate(0 ${up?280:-(c.H+140)})`)};
+  // llegar a la página nueva por la unión opuesta (subiendo se llega por abajo; bajando, por arriba)
+  const enterVia=async(c,k,up)=>{const G=up?c.gB:c.gT,pre=up?'#lkBot':'#lkTop';
+    if(k==='bridge'){const br=$(pre+'Br');br.classList.add('lk-wobble');splash(G);if(!await line(c,{x:G.x,y:up?c.H+40:-40},G,950))return false;br.classList.remove('lk-wobble');return true}
+    if(k==='tunnel'){const rk=$(pre+'Rk');rk.classList.add('lk-rumble');puff(G.x,G.y+(up?-6:6),{n:9,dx:26,dy:up?-16:16});if(!await tw(520,e=>c.place(G.x,G.y+(up?8:-8)*(1-e),{s:.4+.6*e,o:e})))return false;rk.classList.remove('lk-rumble');return true}
+    if(k==='cable'){const m=$(pre+'Move'),dx=(up?-1:1)*c.W*1.15,dy=dx*c.slope;
+      if(!await tw(1700,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q}) rotate(${(Math.sin(e*Math.PI*6)*10*(1-e)).toFixed(1)} ${G.x} ${G.y-40})`)}))return false;return tw(250,e=>c.place(G.x,G.y,{o:e}))}
+    if(k==='rocket'){const m=$(pre+'Move'),f=$(pre+'Flame'),y0=up?280:-(c.H+140);f.style.display='';
+      if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${y0*(1-eout(e))})`)))return false;f.style.display='none';puff(G.x,G.y+8,{n:12,col:'#E4DDD3',r:[4,9],dx:50,dy:-8,dur:1100});quake(300);
+      return tw(320,e=>c.place(G.x,G.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
+    portalPulse(pre+'Pt',G);return tw(720,e=>c.place(G.x,G.y,{s:e,r:(1-e)*540,o:e}))};
+  const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,j)=>[a+j,a+j+1]);   // tramos del camino entre los puntos a y b
+  if(Math.abs(pa-pf)===1&&!R0&&(dir||unlockedNow&&pa===pf+1&&at===pageInfo(pa).from)){
+    // cruce entre páginas por una unión; al completar un nivel, además: estrellas y candado
+    const up=pa>pf,party=unlockedNow&&up,old=pageInfo(pf),nw=pageInfo(pa),n=old.to-old.from+1,ai=from-old.from+1,n2=nw.to-nw.from+1,ti=at-nw.from+1;
+    const k=linkKind(up?old.idx:nw.idx);
+    mapHead(from,pr,U);c=drawPage(old,{at:from,U,pr,doneTo,grow:party?n:-1,walk:up?range(ai,n+1):range(0,ai)});
+    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);
+    if(party){hideStars(from);if(!await popStars(from))return}
+    if(!await walkPath(c,$('#mwalk'),{grow:g,steps:up?n+1-ai:ai,rev:!up}))return;
+    if(!await exitVia(c,k,up))return;
+    await slide(up?1:-1,false);if(!alive())return;
+    c=drawPage(nw,{at,U,pr,doneTo,grow:party?0:-1,walk:up?range(0,ti):range(ti,n2+1),lockAt:party?at:0});mapHead(at,pr,U);
+    const g2=prepGrow(),E=up?c.gB:c.gT;c.place(E.x,E.y,{o:0});preset(c,k,up);
+    await slide(up?1:-1,true);if(!alive())return;
+    if(!await enterVia(c,k,up))return;
+    if(party&&!await unlockNode(c))return;
+    if(!await walkPath(c,$('#mwalk'),{grow:g2,steps:up?ti:n2+1-ti,rev:!up}))return;
+    pop();if(party)sfx.win();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
     return;
   }
   if(pf===pa&&at!==from&&!R0){   // caminar dentro de la misma página
@@ -1197,8 +1212,8 @@ $('#msvg').onclick=e=>{
   const go=e.target.closest('[data-go]');if(!go)return;
   if(go.dataset.go==='up'){
     if(U<=pg.to){sfx.miss(1);return mapToast(`<b>${esc(t('linkLocked',{n:pg.to}))}</b>`)}
-    const nx=pageInfo(pg.idx+1);sfx.click();showMap({at:U<=nx.to?U:nx.from,dir:1});
-  }else if(pg.idx>0){sfx.click();showMap({at:pageInfo(pg.idx-1).to,dir:-1})}
+    const nx=pageInfo(pg.idx+1);sfx.click();showMap({at:U<=nx.to?U:nx.from,from:cur,dir:1});
+  }else if(pg.idx>0){sfx.click();showMap({at:pageInfo(pg.idx-1).to,from:cur,dir:-1})}
 };
 $('#msvg').onkeydown=e=>{const d=e.target.dataset||{};if((e.key==='Enter'||e.key===' ')&&(d.l||d.go)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if($('#map').style.display==='flex'&&lastMap)showMap({at:lastMap.at})},200)});

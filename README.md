@@ -4,7 +4,7 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
 
 ## Qué trae
 
-- **Idiomas**: arranca en **inglés**. Con el botón de idioma, arriba a la derecha del menú, se cambia al **español** de Uruguay, Argentina, México, España o Latinoamérica (neutro). Cada versión tiene sus propias palabras, pistas y cuentos, con el vocabulario y el trato (vos o tú) de cada lugar. El progreso, las estrellas y las monedas se mantienen al cambiar de idioma.
+- **Idiomas**: arranca en **inglés**. Con el botón de idioma, arriba a la derecha del menú, se cambia al **español** de Uruguay, Argentina, México, España, Venezuela, Cuba o Latinoamérica (neutro). Cada versión tiene sus propias palabras, pistas y cuentos, con el vocabulario y el trato (vos o tú) de cada lugar. El progreso, las estrellas y las monedas se mantienen al cambiar de idioma.
 
 - **1 jugador**: 494 palabras con categoría y pista graciosa, en tres dificultades. Los niveles son infinitos y el tiempo baja de 90 a 30 segundos. Hay multiplicador por racha, hasta 3 estrellas por nivel y mejor puntaje por nivel.
 - **Progreso guardado**: los niveles desbloqueados, las estrellas y los puntos se guardan en el teléfono después de cada nivel y siguen ahí aunque cierres la app. Perder no borra nada: reintentás o volvés al mapa. Desde el mapa podés tocar cualquier nivel ganado para repetirlo y mejorar tu marca.
