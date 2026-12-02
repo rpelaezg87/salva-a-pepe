@@ -232,6 +232,11 @@ clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
 @keyframes fxswirl{to{stroke-dashoffset:-32}}
 .fx-flame{animation:fxflame .12s steps(2) infinite alternate;transform-box:fill-box;transform-origin:top}
 @keyframes fxflame{to{transform:scaleY(1.35)}}
+/* las uniones reaccionan cuando Pepe las cruza */
+.lk-wobble{animation:lkwob .2s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
+@keyframes lkwob{from{transform:rotate(-2.6deg) scaleX(1.03)}to{transform:rotate(2.6deg) scaleY(.96)}}
+.lk-rumble{animation:lkrum .12s linear infinite}
+@keyframes lkrum{0%{transform:translate(0,0)}25%{transform:translate(-1.6px,.6px)}50%{transform:translate(1.6px,-.6px)}75%{transform:translate(-1px,0)}}
 #lkTop:focus-visible,#lkBot:focus-visible,.node:focus-visible{outline:3px solid var(--ochre);outline-offset:-3px}
 @keyframes fxshoot{0%,82%{opacity:0;transform:translate(0,0)}86%{opacity:1}100%{opacity:0;transform:translate(-150px,75px)}}
 .zbanner{position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:2;text-align:center;padding:12px 18px;width:min(88%,360px);animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
@@ -936,7 +941,7 @@ const ZONES=[
 ZONES.forEach((z,i)=>{[z.name,z.art,z.msg]=t('zones')[i]});   // nombre, "a la Pradera", mensaje al llegar
 const zoneOf=l=>ZONES.find(z=>l>=z.from&&l<=z.to);
 function star(cx,cy,r,on){let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}
-  return`<path d="${d}z" fill="${on?'var(--sun)':'var(--soft)'}" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>`}
+  return`<path class="nst${on?' on':''}" d="${d}z" fill="${on?'var(--sun)':'var(--soft)'}" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>`}
 function deco(kind,x,y){
   if(kind==='flower')return`<g transform="translate(${x} ${y})"><path d="M0 0v12" stroke="#5E8A5A" stroke-width="2.5"/><circle r="5" fill="#fff" stroke="var(--line)" stroke-width="1.6"/><circle r="2" fill="var(--sun)"/></g>`;
   if(kind==='tree')return`<g transform="translate(${x} ${y})"><rect x="-3" y="6" width="6" height="12" fill="var(--wood)" stroke="var(--line)" stroke-width="1.6"/><path d="M0 -20L14 8H-14z" fill="#4F7F5E" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/></g>`;
@@ -1020,12 +1025,12 @@ function linkArt(kind,side,cx,gy,W,slope){
   if(kind==='bridge'){const y0=gy-15,y1=gy+15;
     return`<path d="M0 ${y0}Q${W*.25} ${y0-7} ${W*.5} ${y0}T${W} ${y0}V${y1}Q${W*.75} ${y1+7} ${W*.5} ${y1}T0 ${y1}Z" fill="#9EC5CF" stroke="var(--line)" stroke-width="2"/>
       <g class="fx">${[0,1,2,3,4,5].map(k=>`<path class="fx-ripple" style="animation-delay:-${(k*.6).toFixed(1)}s" d="M${(W*k/6+8).toFixed(0)} ${gy+(k%2?5:-4)}q6 -4 12 0t12 0" fill="none" stroke="#F4FAFB" stroke-width="1.8" stroke-linecap="round"/>`).join('')}</g>
-      <g transform="translate(${cx} ${gy})"><rect x="-18" y="-27" width="36" height="54" fill="var(--woodL)" ${L}/>${[-18,-11,-4,3,10,17].map(y=>`<path d="M-18 ${y}h36" stroke="var(--wood)" stroke-width="1.6"/>`).join('')}
-      <path d="M-22 -31V31M22 -31V31" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>${[-31,0,31].map(y=>`<circle cx="-22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/><circle cx="22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/>`).join('')}</g>`}
+      <g id="${id}Br"><g transform="translate(${cx} ${gy})"><rect x="-18" y="-27" width="36" height="54" fill="var(--woodL)" ${L}/>${[-18,-11,-4,3,10,17].map(y=>`<path d="M-18 ${y}h36" stroke="var(--wood)" stroke-width="1.6"/>`).join('')}
+      <path d="M-22 -31V31M22 -31V31" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>${[-31,0,31].map(y=>`<circle cx="-22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/><circle cx="22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/>`).join('')}</g></g>`}
   if(kind==='tunnel'){const top=gy-30,bot=gy+28;
     const arch=side==='top'?`M${cx-17} ${bot+5}V${gy-2}a17 17 0 0 1 34 0V${bot+5}Z`:`M${cx-17} ${top-7}V${gy+2}a17 17 0 0 0 34 0V${top-7}Z`;
-    return`<path d="M0 ${top+6}L${W*.12} ${top-4}L${W*.3} ${top+4}L${W*.46} ${top-8}L${W*.62} ${top+2}L${W*.8} ${top-6}L${W} ${top+4}V${bot}L${W*.8} ${bot+6}L${W*.6} ${bot-2}L${W*.4} ${bot+6}L${W*.2} ${bot-2}L0 ${bot+4}Z" fill="#A39A90" ${L}/>
-      <path d="M${W*.1} ${gy}l10 -6M${W*.86} ${gy+6}l-8 -5M${W*.3} ${gy+12}l9 3M${W*.7} ${gy-14}l7 4" stroke="var(--line)" stroke-width="1.4" opacity=".4"/><path d="${arch}" fill="#2B1F27" ${L}/>`}
+    return`<g id="${id}Rk"><path d="M0 ${top+6}L${W*.12} ${top-4}L${W*.3} ${top+4}L${W*.46} ${top-8}L${W*.62} ${top+2}L${W*.8} ${top-6}L${W} ${top+4}V${bot}L${W*.8} ${bot+6}L${W*.6} ${bot-2}L${W*.4} ${bot+6}L${W*.2} ${bot-2}L0 ${bot+4}Z" fill="#A39A90" ${L}/>
+      <path d="M${W*.1} ${gy}l10 -6M${W*.86} ${gy+6}l-8 -5M${W*.3} ${gy+12}l9 3M${W*.7} ${gy-14}l7 4" stroke="var(--line)" stroke-width="1.4" opacity=".4"/><path d="${arch}" fill="#2B1F27" ${L}/></g>`}
   if(kind==='cable'){const ya=gy-40,yAt=x=>ya+(x-cx)*slope;   // cable recto; la cabina cuelga en la puerta
     const tower=x=>`<path d="M${x} ${yAt(x)-6}V${yAt(x)+70}M${x-8} ${yAt(x)+70}L${x} ${yAt(x)+40}L${x+8} ${yAt(x)+70}" fill="none" stroke="#6E6A70" stroke-width="3" stroke-linecap="round"/>`;
     return`${tower(W*.12)}${tower(W*.88)}<path d="M-10 ${yAt(-10)}L${W+10} ${yAt(W+10)}" stroke="var(--line)" stroke-width="2"/>
@@ -1035,10 +1040,10 @@ function linkArt(kind,side,cx,gy,W,slope){
     <g id="${id}Move"><g transform="translate(${cx} ${gy+2})"><g id="${id}Flame" style="display:none"><path class="fx-flame" d="M-9 0q9 30 9 30q0 0 9-30z" fill="var(--ochre)"/><path class="fx-flame" d="M-4 0q4 16 4 16q0 0 4-16z" fill="var(--terra)"/></g>
       <path d="M-14 -14l-11 14h11zM14 -14l11 14h-11z" fill="var(--terra)" ${L}/><path d="M0 -66q15 15 15 42v24h-30v-24q0-27 15-42z" fill="#F1EBDA" ${L}/>
       <circle cy="-36" r="6.5" fill="#BCD0CC" ${L}/><path d="M-15 -10h30" stroke="var(--terra)" stroke-width="3"/></g></g>`;
-  return`<g transform="translate(${cx} ${gy-6})"><ellipse rx="34" ry="15" fill="#2B1F3A" stroke="#C7B8F0" stroke-width="3"/><ellipse class="fx-swirl" rx="24" ry="9" fill="none" stroke="#8F7BC8" stroke-width="3"/><ellipse class="fx-swirl" rx="13" ry="5" fill="none" stroke="#E2D9FA" stroke-width="2" style="animation-direction:reverse"/></g>`;
+  return`<g id="${id}Pt" style="transform-box:fill-box;transform-origin:center"><g transform="translate(${cx} ${gy-6})"><ellipse rx="34" ry="15" fill="#2B1F3A" stroke="#C7B8F0" stroke-width="3"/><ellipse class="fx-swirl" rx="24" ry="9" fill="none" stroke="#8F7BC8" stroke-width="3"/><ellipse class="fx-swirl" rx="13" ry="5" fill="none" stroke="#E2D9FA" stroke-width="2" style="animation-direction:reverse"/></g></g>`;
 }
 let mapAnim=0,lastMap=null;
-function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null}){
+function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null,lockAt=0}){
   const sc=$('#mscroll'),svg=$('#msvg'),W=Math.max(280,sc.clientWidth),n=pg.to-pg.from+1;
   const H=Math.max(sc.clientHeight,TOPZ+BOTZ+n*50),step=(H-TOPZ-BOTZ)/n,amp=Math.min(W*.27,130),cx=W/2,slope=-90/(W+20);
   const P=i=>({x:cx+Math.sin((i-1)*1.05)*amp,y:H-BOTZ-(i-pg.from+.5)*step});
@@ -1060,7 +1065,7 @@ function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null}){
   out+=`<g id="lkBot" ${prev?`data-go="down" role="button" tabindex="0" aria-label="${esc(t('linkDown',{z:prev.z.name}))}" style="cursor:pointer"`:''}><rect x="0" y="${H-BOTZ+10}" width="${W}" height="${BOTZ-10}" fill="transparent"/>${linkArt(kBot,'bot',cx,gB.y,W,slope)}</g>`;
   out+=`<g id="lkTop" data-go="up" role="button" tabindex="0" aria-label="${esc(locked?t('linkLocked',{n:pg.to}):t('linkUp',{z:next.z.name}))}" style="cursor:pointer"><rect x="0" y="0" width="${W}" height="${TOPZ-8}" fill="transparent"/>
     <g ${locked?'opacity=".5"':''}>${linkArt(kTop,'top',cx,gT.y,W,slope)}</g>${locked?`<g transform="translate(${cx+44} ${gT.y-4})"><circle r="15" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><path d="M-6 -1h12v9h-12zM-4 -1v-4a4 4 0 0 1 8 0v4" fill="none" stroke="var(--line)" stroke-width="2.2"/></g>`:''}</g>`;
-  out+=animals(pg.z.deco,TOPZ,H-BOTZ,W,pg.idx);
+  out+='<g id="mfoot"></g>'+animals(pg.z.deco,TOPZ,H-BOTZ,W,pg.idx);
   for(let i=pg.from;i<=pg.to;i++){const p=P(i),isDone=i<U,isNext=i===U,open=i<=U;
     out+=`<g class="node" id="n${i}" ${open?`data-l="${i}" role="button" tabindex="0" aria-label="${t('lvlAria',{n:i,s:isDone?(pr.stars[i]||0):undefined})}" style="cursor:pointer;`:'style="'}transform-box:fill-box;transform-origin:center">`;
     if(i===at)out+=`<circle cx="${p.x}" cy="${p.y}" r="31" fill="none" stroke="var(--sun)" stroke-width="5"/>`;
@@ -1070,6 +1075,9 @@ function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null}){
     const st=pr.stars[i]||0;if(isDone)for(let k=0;k<3;k++)out+=star(p.x-14+k*14,p.y+33-(k===1?3:0),6.5,k<st);
     out+='</g>';
   }
+  if(lockAt){const p=P(lockAt);   // el nivel recién ganado arranca con candado y se abre con una animación
+    out+=`<g id="nlock" transform="translate(${p.x} ${p.y})"><g id="nlockB"><circle cy="4" r="24" fill="var(--line)"/><circle r="24" fill="var(--panel)" stroke="var(--line)" stroke-width="3"/>
+      <path d="M-7 -1h14v11h-14z" fill="var(--paper2)" stroke="var(--muted)" stroke-width="2.4"/><path id="nshk" d="M-4.5 -1v-4.5a4.5 4.5 0 0 1 9 0v4.5" fill="none" stroke="var(--muted)" stroke-width="2.4"/></g></g>`}
   out+=`<g id="mpepe" style="pointer-events:none"><g transform="translate(0 -58)"><ellipse cx="0" cy="34" rx="12" ry="4" fill="#0003"/><circle r="15" fill="#F2D3B3" stroke="var(--line)" stroke-width="2.5"/>
     <path d="M-14 -4q3-12 14-12 11 0 14 12q-7-6-14-4-7-2-14 4z" fill="#4A3226" stroke="var(--line)" stroke-width="2"/>
     <circle cx="-5" cy="1" r="2" fill="var(--line)"/><circle cx="5" cy="1" r="2" fill="var(--line)"/><path d="M-6 7q6 6 12 0" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
@@ -1096,7 +1104,44 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
   const tw=(d,f)=>new Promise(r=>{const t0=performance.now();(function s(n){if(!alive())return r(false);const k=Math.min(1,(n-t0)/d);f(k);k<1?requestAnimationFrame(s):r(true)})(t0)});
   const eio=k=>k<.5?2*k*k:1-(-2*k+2)**2/2,ein=k=>k*k*k,eout=k=>1-(1-k)**3;
   const walkPath=(c,el,{grow=null,steps=1,rev=false}={})=>{const L=el.getTotalLength(),gl=grow?grow.getTotalLength():0,dur=Math.min(2600,900+380*steps);
-    return tw(dur,k=>{const e=eio(k),p=el.getPointAtLength(L*(rev?1-e:e));if(grow)grow.style.strokeDashoffset=gl*(1-e);c.place(p.x,p.y,{hop:Math.abs(Math.sin(e*Math.PI*(3*steps+1)))*10});c.follow(p.y)})};
+    let lastD=-99,side=1;
+    return tw(dur,k=>{const e=eio(k),d=L*(rev?1-e:e),p=el.getPointAtLength(d);if(grow)grow.style.strokeDashoffset=gl*(1-e);c.place(p.x,p.y,{hop:Math.abs(Math.sin(e*Math.PI*(3*steps+1)))*10});c.follow(p.y);
+      if(Math.abs(d-lastD)>=15){lastD=d;side=-side;footprint(p,el.getPointAtLength(Math.min(L,d+2)),side)}})};
+  // huellas: aparecen detrás de Pepe y se borran solas
+  const NS='http://www.w3.org/2000/svg';
+  const footprint=(p,q,side)=>{const f=$('#mfoot');if(!f||R0)return;const a=Math.atan2(q.y-p.y,q.x-p.x),e=document.createElementNS(NS,'ellipse');
+    e.setAttribute('cx',(p.x+Math.cos(a+Math.PI/2)*4*side).toFixed(1));e.setAttribute('cy',(p.y+Math.sin(a+Math.PI/2)*4*side).toFixed(1));e.setAttribute('rx','2.4');e.setAttribute('ry','3.6');
+    e.setAttribute('transform',`rotate(${(a*180/Math.PI+90).toFixed(0)} ${e.getAttribute('cx')} ${e.getAttribute('cy')})`);e.setAttribute('fill','var(--line)');f.appendChild(e);
+    e.animate([{opacity:.4},{opacity:.4,offset:.4},{opacity:0}],{duration:2600,fill:'forwards'}).finished.then(()=>e.remove()).catch(()=>{})};
+  // estrellas ganadas: aparecen una por una sobre el nivel recién superado
+  const hideStars=l=>document.querySelectorAll(`#n${l} .nst`).forEach(s=>{s.style.transformBox='fill-box';s.style.transformOrigin='center';s.style.transform='scale(0)'});
+  const popStars=async l=>{const ss=[...document.querySelectorAll(`#n${l} .nst`)];
+    for(const [k,s] of ss.entries()){if(!alive())return false;s.style.transform='';
+      s.animate([{transform:'scale(0) rotate(-140deg)'},{transform:'scale(1.7) rotate(12deg)'},{transform:'scale(1)'}],{duration:440,easing:'ease-out'});
+      if(s.classList.contains('on'))play(...[.45,,1100+k*320,.01,.04,.14,1,1.8]);if(!await tw(210,()=>{}))return false}
+    return tw(150,()=>{})};
+  // destellos que salen disparados
+  const burst=p=>{const g=document.createElementNS(NS,'g');$('#msvg').appendChild(g);
+    for(let i=0;i<12;i++){const a=i/12*Math.PI*2,r=40+(i%3)*10,e=document.createElementNS(NS,'path');e.setAttribute('d','M0 -5L1.4 -1.4L5 0L1.4 1.4L0 5L-1.4 1.4L-5 0L-1.4 -1.4z');e.setAttribute('fill',i%2?'var(--ochre)':'#FFF8D6');e.setAttribute('stroke','var(--line)');e.setAttribute('stroke-width','.8');g.appendChild(e);
+      e.animate([{transform:`translate(${p.x}px,${p.y}px) scale(.3)`,opacity:1},{transform:`translate(${p.x+Math.cos(a)*r}px,${p.y+Math.sin(a)*r}px) scale(1.2) rotate(200deg)`,opacity:0}],{duration:760,easing:'cubic-bezier(.2,.8,.3,1)',fill:'forwards'})}
+    setTimeout(()=>g.remove(),850)};
+  // nubecitas de humo, polvo o agua que salen de un punto
+  const puff=(x,y,{n=8,col='#CFC7C0',r=[4,9],dx=30,dy=-20,dur=900}={})=>{const g=document.createElementNS(NS,'g');$('#msvg').appendChild(g);
+    for(let i=0;i<n;i++){const e=document.createElementNS(NS,'circle'),tx=(Math.random()-.5)*2*dx,ty=dy*(.5+Math.random());e.setAttribute('r',(r[0]+Math.random()*(r[1]-r[0])).toFixed(1));e.setAttribute('fill',col);g.appendChild(e);
+      e.animate([{transform:`translate(${x}px,${y}px) scale(.4)`,opacity:.9},{transform:`translate(${x+tx}px,${y+ty}px) scale(1.3)`,opacity:0}],{duration:dur*(.7+Math.random()*.6),easing:'ease-out',fill:'forwards'})}
+    setTimeout(()=>g.remove(),dur*1.4)};
+  const splash=p=>{for(const sx of[-28,28])puff(p.x+sx,p.y+6,{n:6,col:'#BFE0E8',r:[1.5,3],dx:10,dy:-18,dur:650})};   // agua bajo el puente
+  const quake=d=>svg.animate([{transform:'translate(0,0)'},{transform:'translate(-2px,1px)'},{transform:'translate(2px,-1px)'},{transform:'translate(-1px,-1px)'},{transform:'translate(0,0)'}],{duration:110,iterations:Math.round(d/110)});
+  const portalPulse=(sel,p)=>{const pt=$(sel);if(!pt)return;pt.animate([{transform:'scale(1)'},{transform:'scale(1.55)'},{transform:'scale(1)'}],{duration:900,easing:'ease-in-out'});
+    pt.querySelectorAll('.fx-swirl').forEach(e=>e.style.animationDuration='.25s');puff(p.x,p.y-6,{n:12,col:'#E2D9FA',r:[1.5,3.5],dx:40,dy:-30,dur:800})};
+  // el candado del nivel nuevo tiembla, se abre y desaparece
+  const unlockNode=async c=>{const Lk=$('#nlock');if(!Lk)return true;const B=$('#nlockB'),sh=$('#nshk'),p=c.P(at);
+    if(!await tw(440,k=>B.setAttribute('transform',`rotate(${(Math.sin(k*Math.PI*6)*13*(1-k)).toFixed(1)})`)))return false;
+    play(...[.5,,700,.01,.02,.06,1,2]);
+    if(!await tw(200,k=>sh.setAttribute('transform',`translate(0 ${-5*k}) rotate(${40*k} 4.5 -1)`)))return false;
+    burst(p);play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);
+    if(!await tw(300,k=>{Lk.setAttribute('transform',`translate(${p.x} ${p.y}) scale(${1+.25*k})`);Lk.style.opacity=1-k}))return false;
+    Lk.remove();pop();return tw(200,()=>{})};
   const line=(c,a,b,d)=>tw(d,k=>c.place(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,{hop:Math.abs(Math.sin(k*Math.PI*4))*8}));
   const prepGrow=()=>{const g=$('#mnew');if(g){const L=g.getTotalLength();g.style.strokeDasharray=`${L} ${L}`;g.style.strokeDashoffset=R0?0:L}return g};
   const slide=async(d,inn)=>{if(R0||!d)return;const a=svg.animate(inn?[{transform:`translateY(${-d*30}%)`,opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:`translateY(${d*30}%)`,opacity:0}],{duration:inn?340:260,easing:inn?'ease-out':'ease-in',fill:'forwards'});await a.finished.catch(()=>{});if(inn)a.cancel()};
@@ -1105,37 +1150,41 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
   if(unlockedNow&&pf+1===pa&&at===pageInfo(pa).from&&!R0){
     // 1) en la página vieja, Pepe camina hasta la unión de arriba y la cruza
     const old=pageInfo(pf);mapHead(from,pr,U);c=drawPage(old,{at:from,U,pr,doneTo,grow:old.to-old.from+1,walk:[[old.to-old.from+1,old.to-old.from+2]]});
-    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);if(!await walkPath(c,$('#mwalk'),{grow:g}))return;
+    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);hideStars(from);if(!await popStars(from))return;if(!await walkPath(c,$('#mwalk'),{grow:g}))return;
     const k=c.kTop,G=c.gT;
-    if(k==='bridge'){if(!await line(c,G,{x:G.x,y:-40},700))return}
-    else if(k==='tunnel'){play(...[.5,,120,.05,.2,.3,1,2,-2]);if(!await tw(520,e=>c.place(G.x,G.y-8*e,{s:1-.6*e,o:1-e})))return}
-    else if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$('#lkTopMove'),dx=c.W*1.15,dy=dx*c.slope;if(!await tw(1500,e=>m.setAttribute('transform',`translate(${dx*ein(e)} ${dy*ein(e)})`)))return}
-    else if(k==='rocket'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));const m=$('#lkTopMove');$('#lkTopFlame').style.display='';play(...[1.2,,60,.2,.8,.6,4,.6,,,,,,.5,,.3]);
+    if(k==='bridge'){const br=$('#lkTopBr');br.classList.add('lk-wobble');play(...[.4,,90,.02,.12,.12,1,2,-3]);splash(G);
+      if(!await line(c,G,{x:G.x,y:-40},950))return;br.classList.remove('lk-wobble')}
+    else if(k==='tunnel'){const rk=$('#lkTopRk');rk.classList.add('lk-rumble');play(...[.5,,120,.05,.2,.3,1,2,-2]);puff(G.x,G.y-32,{n:7,col:'#7A716A',r:[1.5,3],dx:22,dy:42,dur:900});
+      if(!await tw(520,e=>c.place(G.x,G.y-8*e,{s:1-.6*e,o:1-e})))return;puff(G.x,G.y+8,{n:9,dx:26,dy:-14});if(!await tw(400,()=>{}))return;rk.classList.remove('lk-rumble')}
+    else if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$('#lkTopMove'),dx=c.W*1.15,dy=dx*c.slope;
+      if(!await tw(1700,e=>m.setAttribute('transform',`translate(${dx*ein(e)} ${dy*ein(e)}) rotate(${(Math.sin(e*Math.PI*5)*9).toFixed(1)} ${G.x} ${G.y-40})`)))return}
+    else if(k==='rocket'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));const m=$('#lkTopMove');$('#lkTopFlame').style.display='';play(...[1.2,,60,.2,.8,.6,4,.6,,,,,,.5,,.3]);puff(G.x,G.y+8,{n:14,col:'#E4DDD3',r:[5,11],dx:55,dy:-10,dur:1300});quake(1100);
       if(!await tw(520,e=>m.setAttribute('transform',`translate(${Math.sin(e*70)*1.6} 0)`)))return;if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${-(c.H+140)*ein(e)})`)))return}
-    else{play(...[.6,,300,.05,.4,.4,,1.5,9]);if(!await tw(720,e=>c.place(G.x,G.y,{s:1-e,r:e*540,o:1-e*.5})))return}
+    else{play(...[.6,,300,.05,.4,.4,,1.5,9]);portalPulse('#lkTopPt',G);if(!await tw(720,e=>c.place(G.x,G.y,{s:1-e,r:e*540,o:1-e*.5})))return}
     // 2) cambio de página
     await slide(1,false);if(!alive())return;
-    const nw=pageInfo(pa);c=drawPage(nw,{at,U,pr,doneTo,grow:0,walk:[[0,1]]});mapHead(at,pr,U);const g2=prepGrow(),B=c.gB;c.place(B.x,B.y,{o:0});
+    const nw=pageInfo(pa);c=drawPage(nw,{at,U,pr,doneTo,grow:0,walk:[[0,1]],lockAt:at});mapHead(at,pr,U);const g2=prepGrow(),B=c.gB;c.place(B.x,B.y,{o:0});
     // la cabina o el cohete arrancan fuera de su lugar, así la página entra sin saltos
     if(k==='cable'){const dx=-c.W*1.15;$('#lkBotMove').setAttribute('transform',`translate(${dx} ${dx*c.slope})`)}
     if(k==='rocket')$('#lkBotMove').setAttribute('transform','translate(0 280)');
     await slide(1,true);if(!alive())return;
     // 3) Pepe llega por la unión de abajo y camina hasta el nivel nuevo
-    if(k==='bridge'){if(!await line(c,{x:B.x,y:c.H+40},B,700))return}
-    else if(k==='tunnel'){if(!await tw(520,e=>c.place(B.x,B.y+8*(1-e),{s:.4+.6*e,o:e})))return}
-    else if(k==='cable'){const m=$('#lkBotMove'),dx=-c.W*1.15,dy=dx*c.slope;if(!await tw(1500,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q})`)}))return;await tw(250,e=>c.place(B.x,B.y,{o:e}))}
-    else if(k==='rocket'){const m=$('#lkBotMove'),f=$('#lkBotFlame');f.style.display='';if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${280*(1-eout(e))})`)))return;f.style.display='none';await tw(320,e=>c.place(B.x,B.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
-    else{if(!await tw(720,e=>c.place(B.x,B.y,{s:e,r:(1-e)*540,o:e})))return}
-    if(!await walkPath(c,$('#mwalk'),{grow:g2}))return;
+    if(k==='bridge'){const br=$('#lkBotBr');br.classList.add('lk-wobble');splash(B);if(!await line(c,{x:B.x,y:c.H+40},B,950))return;br.classList.remove('lk-wobble')}
+    else if(k==='tunnel'){const rk=$('#lkBotRk');rk.classList.add('lk-rumble');puff(B.x,B.y-6,{n:9,dx:26,dy:-16});if(!await tw(520,e=>c.place(B.x,B.y+8*(1-e),{s:.4+.6*e,o:e})))return;rk.classList.remove('lk-rumble')}
+    else if(k==='cable'){const m=$('#lkBotMove'),dx=-c.W*1.15,dy=dx*c.slope;if(!await tw(1700,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q}) rotate(${(Math.sin(e*Math.PI*6)*10*(1-e)).toFixed(1)} ${B.x} ${B.y-40})`)}))return;await tw(250,e=>c.place(B.x,B.y,{o:e}))}
+    else if(k==='rocket'){const m=$('#lkBotMove'),f=$('#lkBotFlame');f.style.display='';if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${280*(1-eout(e))})`)))return;f.style.display='none';puff(B.x,B.y+8,{n:12,col:'#E4DDD3',r:[4,9],dx:50,dy:-8,dur:1100});quake(300);await tw(320,e=>c.place(B.x,B.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
+    else{portalPulse('#lkBotPt',B);if(!await tw(720,e=>c.place(B.x,B.y,{s:e,r:(1-e)*540,o:e})))return}
+    if(!await unlockNode(c))return;if(!await walkPath(c,$('#mwalk'),{grow:g2}))return;
     pop();sfx.win();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
     return;
   }
   if(pf===pa&&at!==from&&!R0){   // caminar dentro de la misma página
     const pg=pageInfo(pa),a=Math.min(at,from)-pg.from+1,b=Math.max(at,from)-pg.from+1,steps=b-a;
-    c=drawPage(pg,{at,U,pr,doneTo,grow:unlockedNow?U-pg.from:-1,walk:Array.from({length:steps},(_,j)=>[a+j,a+j+1])});
+    c=drawPage(pg,{at,U,pr,doneTo,grow:unlockedNow?U-pg.from:-1,walk:Array.from({length:steps},(_,j)=>[a+j,a+j+1]),lockAt:unlockedNow?at:0});
     const g=prepGrow();c.place(c.P(from).x,c.P(from).y);
+    if(unlockedNow){hideStars(from);if(!await popStars(from))return;if(!await unlockNode(c))return}
     if(!await walkPath(c,$('#mwalk'),{grow:g,steps,rev:at<from}))return;
-    pop();if(unlockedNow)play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);return;
+    pop();if(unlockedNow)play(...[,,1320,.01,.05,.15,1,1.5]);return;
   }
   await slide(dir,false);if(!alive())return;
   c=drawPage(pageInfo(pa),{at,U,pr,doneTo:U});const p=c.P(at);c.place(p.x,p.y);c.follow(p.y);

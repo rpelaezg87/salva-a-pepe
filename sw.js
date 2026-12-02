@@ -1,7 +1,7 @@
 // Service worker de ¡Salvá a Pepe!
 // Guarda el juego en el teléfono para que funcione sin conexión.
 // Al publicar una versión nueva, cambiá VERSION para que los teléfonos la actualicen.
-const VERSION = 'pepe-v13';
+const VERSION = 'pepe-v15';
 const APP = [
   './',
   './index.html',
