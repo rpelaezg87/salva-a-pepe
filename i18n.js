@@ -57,7 +57,7 @@ D.en={
   shareErr:'Mistakes: ',dWin:'Challenge complete!',dLose:'Not today',
   dWinB:p=>`You solved it with ${p.e} ${pl(p.e,'mistake','mistakes')} and ${p.s} s to spare.`,dLoseB:'Rematch tomorrow.',
   dNext:'New word tomorrow at midnight.',play1:'Play 1 player',
-  storyK:'A story with the word',storyTap:'Tap to see the whole story',moral:'Moral:',storyGo:'Continue!',storyOff:'Don’t show stories anymore',
+  storyK:'A story with the word',storyTap:'Tap to see the whole story',moral:'Moral:',storyGo:'Continue!',
   // duelo
   bags:['Easy','Medium','Hard'],bagsLow:['easy','medium','hard'],
   coins:p=>`${p.n} ${pl(p.n,'coin','coins')}`,you:' (you)',
@@ -160,7 +160,7 @@ D.es={
   shareErr:'Errores: ',dWin:'¡Desafío superado!',dLose:'Hoy no fue',
   dWinB:p=>`Lo resolviste con ${p.e} ${pl(p.e,'error','errores')} y te sobraron ${p.s} s.`,dLoseB:'Mañana hay revancha.',
   dNext:'Nueva palabra mañana a la medianoche.',play1:'Jugar 1 jugador',
-  storyK:'Un cuento con la palabra',storyTap:'Tocá para ver el cuento completo',moral:'Moraleja:',storyGo:'¡Seguir!',storyOff:'No mostrar más cuentos',
+  storyK:'Un cuento con la palabra',storyTap:'Tocá para ver el cuento completo',moral:'Moraleja:',storyGo:'¡Seguir!',
   bags:['Fácil','Media','Difícil'],bagsLow:['fácil','media','difícil'],
   coins:p=>`${p.n} ${pl(p.n,'moneda','monedas')}`,you:' (vos)',
   rulesT:'Cómo se juega',

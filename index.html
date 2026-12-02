@@ -872,8 +872,7 @@ async function showStory(word,next,story){
   $('#card').innerHTML=`<p class="story-k">${esc(t('storyK'))}</p><p class="reveal">${esc(word)}</p>
     <p class="story" id="stTxt" aria-live="polite" title="${esc(t('storyTap'))}"></p>
     <div id="stMoral" hidden class="moral"><b>${esc(t('moral'))}</b> ${esc(st[1])}</div>
-    <div class="acts"><button class="btn teal" id="stGo" hidden>${esc(t('storyGo'))}</button></div>
-    <label class="chk"><input type="checkbox" id="stOff"> ${esc(t('storyOff'))}</label>`;
+    <div class="acts"><button class="btn teal" id="stGo" hidden>${esc(t('storyGo'))}</button></div>`;
   $('#modal').classList.add('open');
   const box=$('#stTxt'),toks=st[0].split(/(\s+)/);let i=0,timer=null,done=false;
   const put=t=>{if(/^\s+$/.test(t)){box.append(t);return}const el=document.createElement(plain(t).includes(stem)?'mark':'span');el.textContent=t;box.append(el)};
@@ -883,7 +882,6 @@ async function showStory(word,next,story){
   box.onclick=finish;
   const go=()=>{clearInterval(timer);done=true;sfx.click();next()};
   $('#stGo').onclick=go;
-  $('#stOff').onchange=e=>{storyOn=!e.target.checked;store.set('stories',storyOn);$('#storyToggle').checked=storyOn};
 }
 
 /* ---------- Mapa de niveles ----------
