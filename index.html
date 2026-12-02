@@ -261,6 +261,8 @@ font-family:"Londrina Solid",system-ui,sans-serif;font-weight:400;font-size:calc
 .loading{font-family:"Londrina Solid",system-ui,sans-serif;font-size:21px;text-transform:uppercase;letter-spacing:.04em;align-self:center}
 /* teclado: fichas de papel con letras en tinta */
 .kb{display:grid;gap:6px;padding:10px 8px}
+.kb-pulse{animation:kbp 1.3s ease-in-out infinite}
+@keyframes kbp{50%{box-shadow:0 0 0 4px var(--ochre),0 10px 24px -10px #3B243355}}
 .kr{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .kr.r3{grid-template-columns:.5fr repeat(7,minmax(0,1fr)) 2.5fr}
 .kr.r2{grid-template-columns:.5fr repeat(9,minmax(0,1fr)) .5fr}
@@ -339,7 +341,6 @@ padding:0;box-shadow:0 2.5px 0 #3B243340;transition:background .15s,color .15s}
     <button class="box mode on" id="m-solo" role="listitem"><div><b data-t="soloT"></b><small id="soloSub"></small></div><span class="tag" data-t="play"></span></button>
     <button class="box mode daily" id="m-daily" role="listitem"><div><b data-t="dailyT"></b><small data-t="dailySub"></small></div><span class="tag" id="dailyTag"></span></button>
     <button class="box mode" id="m-duel" role="listitem"><div><b data-t="duelT"></b><small data-t="duelSub"></small></div><span class="tag" data-t="play"></span></button>
-    <div class="box mode" aria-disabled="true" role="listitem"><div><b data-t="aiT"></b><small data-t="aiSub"></small></div><span class="tag" data-t="soon"></span></div>
   </div>
   <div class="box stats" id="stats"></div>
   <label class="box chk storyopt"><input type="checkbox" id="storyToggle" checked> <span data-t="storyOpt"></span></label>
@@ -430,7 +431,24 @@ padding:0;box-shadow:0 2.5px 0 #3B243340;transition:background .15s,color .15s}
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-const t=I18N.t, LANG=I18N.lang;   // textos según el idioma elegido (i18n.js)
+const t=I18N.t, LANG=I18N.lang;
+/* CrazyGames SDK v3 (https://docs.crazygames.com/sdk/intro/): avisa cuándo hay partida en curso y respeta el silencio
+   que pida la plataforma. Solo se carga si el juego corre dentro de un marco o en un dominio de CrazyGames;
+   fuera de ahí sus funciones dan error, así que en GitHub Pages ni se descarga. */
+const CG={sdk:null,playing:false,
+  init(){let framed=true;try{framed=window.self!==window.top}catch(e){}
+    if(!framed&&!/crazygames/i.test(location.hostname))return;
+    const sc=document.createElement('script');sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
+    sc.onload=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment==='disabled')return;CG.sdk=S;CG.mute();S.game.addSettingsChangeListener(()=>CG.mute())}catch(e){}};
+    document.head.appendChild(sc)},
+  call(fn){try{if(CG.sdk)CG.sdk.game[fn]()}catch(e){}},
+  start(){if(!CG.playing){CG.playing=true;CG.call('gameplayStart')}},
+  stop(){if(CG.playing){CG.playing=false;CG.call('gameplayStop')}},
+  happy(){CG.call('happytime')},
+  mute(){try{const m=!!(CG.sdk.game.settings&&CG.sdk.game.settings.muteAudio);if(m===platMute)return;platMute=m;
+    if(m){const w=wantTrack;stopMusic();wantTrack=w}else if(wantTrack)playTrack(wantTrack.name,wantTrack.rate)}catch(e){}}
+};
+CG.init();   // textos según el idioma elegido (i18n.js)
 document.title=t('title');document.querySelector('meta[name=description]').content=t('metaDesc');
 document.querySelectorAll('[data-t]').forEach(e=>e.innerHTML=t(e.dataset.t));
 document.querySelectorAll('[data-ta]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.ta)));
@@ -550,7 +568,8 @@ V=W):0),x=(b+=u+=y)*M.cos(A*H++),g+=x+x*E*(a*a*d%2-1),n&&++n>z&&(b+=v,C+=v,n=0),
 createBufferSource();b.buffer=p;b.connect(X.destination);b.start()};
 
 let muted=store.get('mute',false);
-const play=(...a)=>{if(muted)return;try{zzfx(...a)}catch(e){}};
+let platMute=false;   // la plataforma (CrazyGames) puede pedir silencio; tiene prioridad sobre el ajuste del juego
+const play=(...a)=>{if(muted||platMute)return;try{zzfx(...a)}catch(e){}};
 /* Sonidos grabados (CC0): 8 variantes de error y 5 raspados de lápiz del pack "Interface Sounds"
    de Kenney (kenney.nl), y el trombón triste final, sintetizado para este juego (también CC0).
    Se cargan una vez y se reproducen con Web Audio; si algo falla, se usa el sintetizador ZzFX. */
@@ -565,7 +584,7 @@ function loadSounds(){
 }
 const lastPick={};
 function sample(kind,{rate=1,gain=1,when=0}={}){
-  const list=buf[kind];if(muted||!list||!list.length||!zzfxX)return false;
+  const list=buf[kind];if(muted||platMute||!list||!list.length||!zzfxX)return false;
   let i=Math.floor(Math.random()*list.length);
   if(list.length>2)while(i===lastPick[kind])i=Math.floor(Math.random()*list.length);   // nunca el mismo dos veces seguidas
   lastPick[kind]=i;
@@ -604,10 +623,10 @@ function getTrack(name){
 }
 function fadeOut(m,t=.5){if(!m)return;try{const n=zzfxX.currentTime;m.g.gain.cancelScheduledValues(n);m.g.gain.setValueAtTime(m.g.gain.value,n);m.g.gain.linearRampToValueAtTime(0,n+t);m.src.stop(n+t+.05)}catch(e){}}
 function playTrack(name,rate=1){
-  wantTrack={name,rate};if(muted||!musicOn)return;
+  wantTrack={name,rate};if(muted||platMute||!musicOn)return;
   if(mus&&mus.name===name){setMusicRate(rate);return}
   getTrack(name).then(b=>{
-    if(!b||!wantTrack||wantTrack.name!==name||muted||!musicOn||(mus&&mus.name===name))return;
+    if(!b||!wantTrack||wantTrack.name!==name||muted||platMute||!musicOn||(mus&&mus.name===name))return;
     fadeOut(mus);
     try{if(zzfxX.state==='suspended')zzfxX.resume();
       const T=TRACKS[name],src=zzfxX.createBufferSource(),g=zzfxX.createGain();
@@ -778,7 +797,7 @@ const MODES={
 };
 
 /* ---------- 5. Interfaz ---------- */
-function screen(id){for(const x of ['home','game','map','duel'])$('#'+x).style.display=x===id?'flex':'none';scrollTo(0,0);if(id==='map'||id==='duel'){paintMusic();startMusic()}else stopMusic()}
+function screen(id){if(id!=='game')CG.stop();for(const x of ['home','game','map','duel'])$('#'+x).style.display=x===id?'flex':'none';scrollTo(0,0);if(id==='map'||id==='duel'){paintMusic();startMusic()}else stopMusic()}
 function showHome(){stop();closeModal();screen('home');Stats.render();
   const pg=Progress.get();$('#soloSub').textContent=pg.unlocked>1?t('soloCont',{n:pg.unlocked,zone:zoneOf(pg.unlocked).name,s:Progress.starCount(pg)}):t('soloSub');
   const d=store.get('daily',null),done=d&&d.day===todayKey();
@@ -787,6 +806,8 @@ function begin(id){
   sfx.click();
   if(id==='daily'){const d=store.get('daily',null);if(d&&d.day===todayKey()){mode=MODES.daily;return showResult(MODES.daily.card(d),d.w,d.win)}}
   mode=MODES[id];if(id!=='solo')mode.start();
+  // primera vez: directo al nivel 1, sin pasar por el mapa
+  if(id==='solo'&&Progress.get().unlocked===1&&Stats.data().played===0){mode.start(1);screen('game');return nextRound()}
   if(id==='solo')return showMap({at:Progress.get().unlocked});
   screen('game');nextRound();
 }
@@ -834,7 +855,8 @@ async function nextRound(){
   $('#cat').textContent=w.c;$('#pista').textContent=w.p;
   $('#src').textContent=mode===MODES.daily?t('srcDaily'):t('srcLvl',{t:TIERS[tierOf(S.level)].n,s:mode.timeFor()});
   $('#hint').textContent=mode===MODES.duel?t('hintCoins',{n:Duel.HINT}):t('hint');
-  renderWord();S.on=true;startTimer();
+  renderWord();S.on=true;startTimer();CG.start();
+  if(!store.get('tut',false)&&mode===MODES.solo){say(t('tapHint'));$('#kb').classList.add('kb-pulse')}   // primera partida: Pepe explica qué hacer
   // la música siempre a su velocidad natural: acompaña sin presionar
   playTrack('zone'+(mode===MODES.daily?1:ZONES.indexOf(zoneOf(S.level))));
 }
@@ -846,6 +868,7 @@ function renderWord(pop){
 }
 function guess(k,free){
   if(!S.on||!R)return;const res=Engine.guess(R,k);if(!res)return;
+  if(!store.get('tut',false)){store.set('tut',true);$('#kb').classList.remove('kb-pulse')}
   const key=document.querySelector(`[data-k="${k}"]`);key.disabled=true;
   if(res.n){key.classList.add('hit');if(!free&&mode!==MODES.duel)S.score+=10*S.level*res.n;sfx.hit();say(rnd(HAPPY));renderWord(k)}
   else{key.classList.add('no');if(R.err<MAXERR)sfx.miss(R.err);try{navigator.vibrate&&navigator.vibrate(80)}catch(e){}
@@ -913,7 +936,7 @@ function stop(){clearInterval(tick);tick=null}
 function paintTimer(){const f=Math.max(0,S.left/S.total);$('#tbar').style.transform=`scaleX(${f})`;$('#secs').textContent=Math.ceil(Math.max(0,S.left));$('#timer').classList.toggle('warn',S.left<=10&&S.on)}
 
 async function end(win,why){
-  S.on=false;stop();stopMusic(.35);const secs=Math.max(0,Math.ceil(S.left)),r=R,gen=drawGen;
+  S.on=false;stop();stopMusic(.35);CG.stop();const secs=Math.max(0,Math.ceil(S.left)),r=R,gen=drawGen;
   const card=win?mode.onWin(secs):mode.onLose(why);hud();
   if(win){
     sfx.win();party();say(t('thanks'));
@@ -1257,7 +1280,7 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
     if(!await enterVia(c,k,up))return;
     if(party&&!await unlockNode(c))return;
     if(!await walkPath(c,$('#mwalk'),{grow:g2,steps:up?ti:n2+1-ti,rev:!up}))return;
-    pop();if(party)sfx.win();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
+    pop();if(party)sfx.win();if(party&&nw.z!==old.z)CG.happy();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
     return;
   }
   if(pf===pa&&at!==from&&!R0){   // caminar dentro de la misma página
