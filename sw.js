@@ -1,7 +1,7 @@
 // Service worker de ¡Salvá a Pepe!
 // Guarda el juego en el teléfono para que funcione sin conexión.
 // Al publicar una versión nueva, cambiá VERSION para que los teléfonos la actualicen.
-const VERSION = 'pepe-v4';
+const VERSION = 'pepe-v5';
 const APP = [
   './',
   './index.html',
@@ -34,8 +34,10 @@ self.addEventListener('activate', e => {
   );
 });
 
-// Primero responde desde el teléfono (rápido y sin conexión) y, en segundo plano,
-// busca la versión nueva para la próxima vez. Las tipografías de Google se guardan al usarse.
+// El código y los textos (html, js, json) se buscan primero en internet, así cada versión nueva
+// llega apenas se publica. Si no hay conexión o la red tarda más de 3 s, se usa la copia del teléfono.
+// Sonidos, íconos y tipografías salen primero del teléfono (no cambian) y se actualizan en segundo plano.
+const CODE = /(\/|\.html|\.js|\.json|\.webmanifest)$/;
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -43,19 +45,30 @@ self.addEventListener('fetch', e => {
   const mine = url.origin === location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
   if (!mine && !fonts) return;
+  const code = mine && (req.mode === 'navigate' || CODE.test(url.pathname));
 
   e.respondWith(
     caches.open(VERSION).then(async cache => {
-      const cached = await cache.match(req, { ignoreSearch: mine });
-      const fresh = fetch(req).then(res => {
-        if (res && (res.ok || res.type === 'opaque')) cache.put(req, res.clone());
+      const key = mine ? url.origin + url.pathname : req;
+      const cached = await cache.match(key, { ignoreSearch: mine });
+      // no-cache: pregunta al servidor si hay algo nuevo en vez de usar la copia vieja del navegador
+      const fresh = fetch(code ? new Request(req.url, { cache: 'no-cache' }) : req).then(res => {
+        if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
         return res;
       }).catch(() => null);
+      if (code) {
+        const timeout = new Promise(ok => setTimeout(() => ok(null), cached ? 3000 : 15000));
+        const res = await Promise.race([fresh, timeout]);
+        if (res && res.ok) return res;
+        if (cached) { e.waitUntil(fresh); return cached; }
+        const late = await fresh;
+        if (late) return late;
+        if (req.mode === 'navigate') return cache.match('./index.html');
+        return new Response('', { status: 504 });
+      }
       if (cached) { e.waitUntil(fresh); return cached; }
       const res = await fresh;
-      if (res) return res;
-      if (req.mode === 'navigate') return cache.match('./index.html');
-      return new Response('', { status: 504 });
+      return res || new Response('', { status: 504 });
     })
   );
 });

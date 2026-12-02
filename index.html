@@ -1216,9 +1216,17 @@ $('#m-duel').onclick=()=>{sfx.click();mode=null;Duel.menu()};
 let deferredInstall=null;
 const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 if('serviceWorker' in navigator&&/^https:$|^http:$/.test(location.protocol)){
-  navigator.serviceWorker.register('sw.js').then(()=>{
+  const hadSW=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register('sw.js').then(reg=>{
     if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent))$('#iosTip').classList.add('on');
+    // al volver a la app, pregunta si hay una versión nueva publicada
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)reg.update().catch(()=>{})});
   }).catch(()=>{});
+  // si llega una versión nueva y estás en el menú, se recarga sola; en medio de una partida espera al menú
+  let pendingReload=false;
+  const reloadIfIdle=()=>{if(pendingReload&&$('#home').style.display!=='none'&&!$('#modal').classList.contains('open'))location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadSW)return;pendingReload=true;reloadIfIdle()});
+  setInterval(reloadIfIdle,2000);
 }
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;if(!standalone)$('#install').classList.add('on')});
 $('#installBtn').onclick=async()=>{if(!deferredInstall)return;deferredInstall.prompt();try{await deferredInstall.userChoice}catch(e){}deferredInstall=null;$('#install').classList.remove('on')};
