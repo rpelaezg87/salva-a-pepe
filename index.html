@@ -1050,13 +1050,18 @@ const Duel={
       <div class="box" style="padding:18px;text-align:center">
         <p style="margin:0">${t('specWord',{bag:b.low,s:D.secs})}</p>
         ${D.word?`<div class="clue" style="margin-top:12px"><span class="cat">${esc(D.word.c)}</span><span>${esc(D.word.p)}</span></div>`:''}
-        <p class="disp" id="spMask" style="font-size:clamp(26px,8vw,40px);letter-spacing:.18em;margin:14px 0;overflow-wrap:anywhere">${'_'.repeat(D.word?[...D.word.w].length:5)}</p>
+        <div class="word" id="spMask" style="margin:14px 0"></div>
         <div class="score2"><div><b id="spErr">0</b><span>${t('errOf6')}</span></div><span></span><div><b id="spLeft">${D.secs}</b><span>${t('seconds')}</span></div></div>
         <p class="note" style="margin:10px 0 0">${t('missed')} <b id="spMiss" style="letter-spacing:.2em;color:var(--coral)">—</b></p></div>
       <p class="note" style="text-align:center">${t('watchLive')}</p>`);
+    this.paintMask('_'.repeat(D.word?[...D.word.w].length:5));
     if(this.spec&&this.spec.turn===D.turn)this.paintSpec();
   },
-  paintSpec(){const s=this.spec;if(!$('#spMask'))return;$('#spMask').textContent=s.mask.split('').join(' ');$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left;$('#spMiss').textContent=s.miss||'—'},
+  // la palabra de quien mira, con las mismas casillas que el que adivina: siempre en una sola línea
+  paintMask(mask){const el=$('#spMask');if(!el)return;const ch=[...mask],n=ch.length,g=n>10?3:6,avail=el.clientWidth||Math.min(window.innerWidth,560)-80,
+    w=Math.min(44,Math.floor((avail-g*(n-1))/n));el.style.setProperty('--w',w+'px');el.style.setProperty('--g',g+'px');
+    el.innerHTML=ch.map(c=>`<span class="slot">${c==='_'?'':esc(c)}</span>`).join('')},
+  paintSpec(){const s=this.spec;if(!$('#spMask'))return;this.paintMask(s.mask);$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left;$('#spMiss').textContent=s.miss||'—'},
   spectResult(){const D=this.st,g=this.g(),c=this.c(),L=D.last,turn=D.turn;
     // si el rival adivinó, quien mira también ve el cuento (una sola vez por turno)
     const key=turn+':'+(D.word&&D.word.w);
@@ -1078,11 +1083,13 @@ const Duel={
       if(!tie){sfx.win();party()}
     }
     const share=t('shareDuel',{r:D.rounds,online:this.online(),a:a.name,ap:a.pts,bp:b.pts,b:b.name,tie,w:w&&w.name,n:w&&w.coins});
+    const rv=this.online()&&this.rivalWants?D.p[1-this.me]:null;
     this.view(`${this.head(tie?t('tie'):t('wins',{w:esc(w.name)}),t('duelOf',{r:D.rounds}))}
+      ${rv?`<div class="box" role="status" style="padding:12px 14px;text-align:center;background:var(--sun);color:#1D2A3A;animation:drop .45s cubic-bezier(.3,1.6,.5,1)"><b class="disp" style="font-size:22px">${t('rivalWants',{n:esc(rv.name)})}</b></div>`:''}
       <div class="box" style="padding:14px"><div class="score2"><div><b>${a.pts}</b><span>${esc(a.name)}</span></div><b style="font-size:22px">vs</b><div><b>${b.pts}</b><span>${esc(b.name)}</span></div></div>
       <p style="text-align:center;margin:6px 0">${tie?t('tieB',{a:a.coins,b:b.coins})
         :t('winB',{w:esc(w.name),c:this.coin,n:esc(t('coins',{n:w.coins})),l:esc(l.name),m:l.coins})}</p></div>
-      <div style="display:grid;gap:10px"><button class="btn teal" id="dagain">${t('rematch')}</button><button class="btn" id="dshare" style="background:var(--sun);color:#1D2A3A">${t('copyRes')}</button><button class="btn alt" id="dhome">${t('menu')}</button></div>`);
+      <div style="display:grid;gap:10px"><button class="btn teal" id="dagain">${rv?t('acceptRematch'):t('rematch')}</button><button class="btn" id="dshare" style="background:var(--sun);color:#1D2A3A">${t('copyRes')}</button><button class="btn alt" id="dhome">${t('menu')}</button></div>`);
     $('#dagain').onclick=()=>{sfx.click();if(this.online())this.askRematch();else this.startLocal(a.name,b.name,D.rounds)};
     $('#dhome').onclick=()=>{sfx.click();this.close(true);showHome()};
     $('#dshare').onclick=async e=>{const btn=e.currentTarget;try{await navigator.clipboard.writeText(share);btn.textContent=t('copied')}catch(err){btn.outerHTML=`<textarea readonly rows="3" style="width:100%;font:inherit;border:2px solid var(--line);border-radius:12px;padding:8px">${esc(share)}</textarea>`}};
@@ -1175,23 +1182,30 @@ const Duel={
       else if(m.t==='rematch')this.onRematch(m,1);
     }else{
       if(m.t==='state'&&m.st&&Array.isArray(m.st.p)){if(m.you!==undefined)this.me=m.you;if(this.me===null)this.me=1;
-        const fresh=!this.st||m.st.turn<this.st.turn;if(fresh)this.settled=false;this.st=m.st;this.render()}
+        const fresh=!this.st||m.st.turn<this.st.turn;if(fresh){this.settled=false;this.rmMine=false;this.rivalWants=false;this.playing=0;this.spec=null}/* duelo nuevo (p. ej. revancha): los turnos vuelven a empezar */this.st=m.st;this.render()}
       else if(m.t==='prog')this.onProg(m);
       else if(m.t==='full')this.netError(t('full'));
+      else if(m.t==='rmAsk')this.rivalAsked();
     }
   },
   onProg(m){if(!this.st||m.turn!==this.st.turn)return;this.spec={turn:m.turn,mask:String(m.mask||''),miss:String(m.miss||'').slice(0,26),err:m.err|0,left:m.left|0};this.paintSpec()},
-  askRematch(){const sv=store.get('onlineSavings',0);
+  askRematch(){const sv=store.get('onlineSavings',0);this.rmMine=true;
     this.view(`${this.head(t('rematch'),t('waitRival'))}<div class="box" style="padding:20px;text-align:center"><p class="disp" style="font-size:22px;margin:0">${t('rematchWait')}</p></div>
       <button class="btn alt" id="dhome">${t('exit')}</button>`);
     $('#dhome').onclick=()=>{sfx.click();this.close(true);showHome()};
-    if(this.net.host)this.onRematch({savings:sv},0);else{store.set('onlineSavings',0);this.inPlay=sv;this.net.send({t:'rematch',savings:sv})}
+    if(this.net.host){this.net.send({t:'rmAsk'});this.onRematch({savings:sv},0)}else{store.set('onlineSavings',0);this.inPlay=sv;this.net.send({t:'rematch',savings:sv})}
   },
   onRematch(m,who){const n=this.net;n.rm=n.rm||{};n.rm[who]=Math.max(0,Math.min(999,m.savings|0));
+    if(who===1&&n.rm[0]===undefined)this.rivalAsked();
     if(n.rm[0]===undefined||n.rm[1]===undefined)return;
     store.set('onlineSavings',0);this.inPlay=n.rm[0];const p=this.st.p;
-    this.st=this.newState([this.mk(p[0].name,n.rm[0]),this.mk(p[1].name,n.rm[1])],this.st.rounds);n.rm={};this.settled=false;this.playing=0;
+    this.st=this.newState([this.mk(p[0].name,n.rm[0]),this.mk(p[1].name,n.rm[1])],this.st.rounds);n.rm={};this.rmMine=false;this.rivalWants=false;this.settled=false;this.playing=0;
     this.net.send({t:'state',st:this.st,you:1});this.render()},
+  // el rival tocó "Revancha": se avisa en este teléfono (mensaje, sonido y vibración) si todavía está en la pantalla final
+  rivalAsked(){if(this.rmMine||!this.st||this.st.phase!=='end'||this.rivalWants)return;this.rivalWants=true;
+    play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);setTimeout(()=>play(...[,,1175,.01,.05,.18,1,1.5]),140);
+    try{navigator.vibrate&&navigator.vibrate([90,60,90])}catch(e){}
+    if($('#duel').style.display==='flex'&&$('#dagain'))this.finish()},
   restoreOnline(){if(this.inPlay!==undefined&&(!this.st||this.st.phase!=='end')){store.set('onlineSavings',(store.get('onlineSavings',0))+this.inPlay);this.inPlay=undefined}},
   lost(){if(!this.net)return;const ended=this.st&&this.st.phase==='end';this.restoreOnline();this.close(false);
     if(ended&&$('#duel').style.display==='flex')return;
