@@ -6,8 +6,8 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
 
 - **Idiomas**: arranca en **inglés**. Con el botón de idioma, arriba a la derecha del menú, se cambia al **español** de Uruguay, Argentina, México, España, Venezuela, Cuba o Latinoamérica (neutro). Cada versión tiene sus propias palabras, pistas y cuentos, con el vocabulario y el trato (vos o tú) de cada lugar. El progreso, las estrellas y las monedas se mantienen al cambiar de idioma.
 
-- **1 jugador**: 494 palabras con categoría y pista graciosa, en tres dificultades. Los niveles son infinitos y el tiempo baja de 90 a 30 segundos. Hay multiplicador por racha, hasta 3 estrellas por nivel y mejor puntaje por nivel.
-- **Progreso guardado**: los niveles desbloqueados, las estrellas y los puntos se guardan en el teléfono después de cada nivel y siguen ahí aunque cierres la app. Perder no borra nada: reintentás o volvés al mapa. Desde el mapa podés tocar cualquier nivel ganado para repetirlo y mejorar tu marca.
+- **1 jugador**: 494 palabras con categoría y pista graciosa, en tres dificultades. Los niveles son infinitos y el tiempo baja de 90 a 30 segundos. Hay multiplicador por racha, hasta 3 estrellas por nivel y mejor puntaje por nivel. Tenés **3 vidas**: perder un nivel gasta una, y cada 5 minutos recuperás una (aunque cierres la app). Sin vidas, hay que esperar la próxima.
+- **Progreso guardado**: los niveles desbloqueados, las estrellas y los puntos se guardan en el teléfono después de cada nivel y siguen ahí aunque cierres la app. Perder no borra niveles: reintentás (si te quedan vidas) o volvés al mapa. Desde el mapa podés tocar cualquier nivel ganado para repetirlo y mejorar tu marca.
 - **Un cuento por palabra**: al adivinar, aparece un cuento corto con humor y una moraleja que usa esa palabra (cerca de 500 cuentos por idioma). Tocando el cuento se ve completo de una vez, y se puede desactivar desde el menú. En el duelo online lo ven los dos teléfonos.
 - **Jugador vs jugador (duelo de monedas)**: en el mismo teléfono, de 1 a 3 rondas.
   - Cada jugador arranca con 25 monedas, más lo que tenga ahorrado.

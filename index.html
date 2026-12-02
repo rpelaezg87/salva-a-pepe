@@ -185,7 +185,11 @@ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10p
 /* MAPA */
 #map{position:relative;flex:none;display:none;flex-direction:column;gap:10px;min-height:0;height:calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
 .mhead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 16px}
-.mhead h2{font-size:30px}.mhead .icon{flex:none}.mhead small{display:block;color:var(--muted);font-size:14px}
+.mhead h2{font-size:30px}
+.mlives{display:flex;align-items:center;gap:3px;margin-top:4px}.mlives svg{width:19px;height:19px}.mlives span{font-size:13px;color:var(--muted);margin-left:6px}
+.nlh{display:flex;justify-content:center;gap:6px;margin:8px 0}.nlh svg{width:30px;height:30px}
+.hb{animation:hb .7s ease-out}
+@keyframes hb{25%{transform:scale(1.6) rotate(-14deg)}55%{transform:scale(.7) rotate(10deg)}}.mhead .icon{flex:none}.mhead small{display:block;color:var(--muted);font-size:14px}
 .zone-tag{flex:none;font-family:"Londrina Solid",system-ui,sans-serif;font-size:16px;letter-spacing:.05em;text-transform:uppercase;padding:4px 16px;background:var(--sage-d);color:var(--paper);white-space:nowrap;
 clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
 .mscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;padding:0;overscroll-behavior:contain}
@@ -402,7 +406,7 @@ padding:0;box-shadow:0 2.5px 0 #3B243340;transition:background .15s,color .15s}
 <section id="duel" data-ta="duelAria"></section>
 
 <section id="map" data-ta="mapAria">
-  <div class="box mhead"><div><h2 id="mTitle">Nivel 1</h2><small id="mSub" data-t="mapSub"></small></div><div style="display:flex;gap:8px;align-items:center"><span class="zone-tag" id="mZone">Pradera</span><button class="icon" id="mMusic" data-ta="mapMusic" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="mNo" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
+  <div class="box mhead"><div><h2 id="mTitle">Nivel 1</h2><small id="mSub" data-t="mapSub"></small><div class="mlives" id="mLives"></div></div><div style="display:flex;gap:8px;align-items:center"><span class="zone-tag" id="mZone">Pradera</span><button class="icon" id="mMusic" data-ta="mapMusic" aria-pressed="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/><path id="mNo" d="M3 3l18 18" style="display:none"/></svg></button></div></div>
   <div class="box mscroll" id="mscroll"><svg id="msvg" aria-hidden="true"></svg></div>
   <div class="mfoot"><button class="btn alt" id="mBack" data-t="menu"></button><button class="btn teal" id="mGo"></button></div>
 </section>
@@ -677,6 +681,38 @@ const Progress={
   starCount:p=>Object.values(p.stars).reduce((a,b)=>a+b,0)
 };
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}   // pide al navegador que no borre los datos
+/* ---------- Vidas (modo 1 jugador) ----------
+   3 vidas; perder un nivel gasta una. Cada 5 minutos se recupera una, hasta 3.
+   Se guarda la hora de la última recarga, así el tiempo corre aunque la app esté cerrada. */
+const LIFE_MAX=3,LIFE_MS=5*60*1000;
+const Lives={
+  get(){let v=store.get('lives',null);const now=Date.now();if(!v||typeof v.n!=='number')v={n:LIFE_MAX,t:null};
+    if(v.n<LIFE_MAX){if(!v.t||v.t>now)v.t=now;const k=Math.floor((now-v.t)/LIFE_MS);if(k>0){v.n=Math.min(LIFE_MAX,v.n+k);v.t=v.n>=LIFE_MAX?null:v.t+k*LIFE_MS}}
+    else v.t=null;
+    store.set('lives',v);return v},
+  lose(){const v=this.get();if(v.n>=LIFE_MAX)v.t=Date.now();v.n=Math.max(0,v.n-1);store.set('lives',v);return v},
+  wait(){const v=this.get();return v.n>=LIFE_MAX?0:Math.max(0,v.t+LIFE_MS-Date.now())},
+  fmt(ms){const s=Math.ceil(ms/1000);return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+};
+const heart=(on,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${on?'var(--coral)':'var(--soft)'}" stroke="var(--line)" stroke-width="2"/></svg>`;
+const hearts=(n,lost=-1)=>Array.from({length:LIFE_MAX},(_,i)=>heart(i<n,i===lost?'hb':'')).join('');
+// cartel cuando no quedan vidas: cuenta regresiva hasta la próxima
+function showNoLives(level){
+  $('#card').innerHTML=`<h2>${esc(t('noLivesT'))}</h2><div class="nlh" aria-hidden="true">${hearts(0)}</div>
+    <p class="disp" id="nlT" style="font-size:48px;margin:6px 0" aria-live="polite">${Lives.fmt(Lives.wait())}</p><p>${esc(t('noLivesB'))}</p>
+    <div class="acts"><button class="btn teal" id="nlGo" hidden>${esc(t('playLvl',{n:level}))}</button><button class="btn alt" id="nlBack">${esc(t('backMap'))}</button></div>`;
+  $('#modal').classList.add('open');$('#card').dataset.nolives=level;
+  $('#nlGo').onclick=()=>{sfx.click();if(Lives.get().n<1)return;closeModal();mode=MODES.solo;mode.start(level);screen('game');nextRound()};
+  $('#nlBack').onclick=()=>{sfx.click();delete $('#card').dataset.nolives;closeModal();if($('#map').style.display!=='flex')showMap({at:level})};
+}
+function paintLives(){
+  const v=Lives.get(),el=$('#mLives');
+  if(el)el.innerHTML=hearts(v.n)+(v.n<LIFE_MAX?`<span>${esc(t('nextLife',{t:Lives.fmt(Lives.wait())}))}</span>`:'');
+  const card=$('#card');if(card.dataset.nolives&&$('#modal').classList.contains('open')&&$('#nlT')){
+    if(v.n>0){$('#nlT').textContent=t('lifeBack');$('#nlT').style.fontSize='30px';$('#nlGo').hidden=false;$('#card .nlh').innerHTML=hearts(v.n)}
+    else $('#nlT').textContent=Lives.fmt(Lives.wait())}
+}
+setInterval(()=>{if($('#map').style.display==='flex'||$('#modal').classList.contains('open'))paintLives()},1000);
 const Stats={
   data:()=>store.get('stats',{played:0,won:0,cur:0,max:0}),
   round(win){const s=Stats.data();s.played++;if(win){s.won++;s.cur++;s.max=Math.max(s.max||0,s.cur)}else s.cur=0;store.set('stats',s)},
@@ -710,10 +746,12 @@ const MODES={
         acts:[[t('goMap'),'teal',()=>showMap({at:won+1,from:won,unlockedNow:isNew})]]};
     },
     onLose(why){
-      streak=0;S.streak=0;Stats.round(false);
+      streak=0;S.streak=0;Stats.round(false);const v=Lives.lose();S.heartLost=v.n;
+      const lv=`<p class="nlh" aria-label="${esc(t('livesLeft',{n:v.n}))}">${hearts(v.n,v.n)}</p><p>${v.n?esc(t('livesLeft',{n:v.n})):esc(t('noLivesB'))+' <b>'+esc(t('nextLife',{t:Lives.fmt(Lives.wait())}))+'</b>'}</p>`;
       return{title:why==='tiempo'?t('timeUp'):t('poor'),
-        body:`<p>${t('loseBody')}</p>`,
-        acts:[[t('retry',{n:S.level}),'',()=>{MODES.solo.start(S.level);nextRound()}],[t('backMap'),'alt',()=>showMap({at:S.level})]]};
+        body:`<p>${t('loseBody')}</p>${lv}`,
+        acts:v.n?[[t('retry',{n:S.level}),'',()=>{if(Lives.get().n<1)return showNoLives(S.level);MODES.solo.start(S.level);nextRound()}],[t('backMap'),'alt',()=>showMap({at:S.level})]]
+          :[[t('backMap'),'teal',()=>showMap({at:S.level})]]};
     }
   },
   daily:{
@@ -860,7 +898,9 @@ function pepeMood(err){setMood(Engine.mood(err));$('#pepe').classList.toggle('sw
 function hud(){
   $('#lvl').textContent=mode.label();$('#score').textContent=S.score;
   $('#streak').textContent=mode===MODES.duel?Duel.hudText():mode===MODES.daily?t('daily'):t('streak',{m:mult().toFixed(2).replace(/\.?0+$/,'')});
-  $('#lives').innerHTML=Array.from({length:mode===MODES.daily?1:0},(_,i)=>`<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="${i<S.lives?'var(--coral)':'var(--soft)'}" stroke="var(--line)" stroke-width="2"/></svg>`).join('');
+  const solo=mode===MODES.solo,lv=solo?Lives.get().n:S.lives,lost=solo?S.heartLost:-1;S.heartLost=-1;
+  $('#lives').innerHTML=Array.from({length:solo?LIFE_MAX:mode===MODES.daily?1:0},(_,i)=>heart(i<lv,i===lost?'hb':'')).join('');
+  $('#lives').setAttribute('aria-label',solo?t('livesLeft',{n:lv}):t('lives'));
 }
 
 function startTimer(){stop();let last=performance.now(),lastSec=null;
@@ -1083,9 +1123,16 @@ function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null,lockAt=0}){
     <circle cx="-5" cy="1" r="2" fill="var(--line)"/><circle cx="5" cy="1" r="2" fill="var(--line)"/><path d="M-6 7q6 6 12 0" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
     <rect x="-7" y="15" width="14" height="16" rx="6" fill="var(--coral)" stroke="var(--line)" stroke-width="2"/></g></g>`;
   svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=out;sc.style.overflowY=H>sc.clientHeight+2?'auto':'hidden';
-  const pep=$('#mpepe'),place=(x,y,{hop=0,s=1,r=0,o=1}={})=>{pep.setAttribute('transform',`translate(${x} ${y-hop}) rotate(${r}) scale(${s})`);pep.style.opacity=o};
+  const pep=$('#mpepe');
+  // el puente se bambolea solo mientras Pepe tiene los pies sobre las tablas, y se queda quieto si Pepe se detiene
+  const brs=[['lkTopBr',gT,kTop],['lkBotBr',gB,kBot]].filter(b=>b[2]==='bridge').map(([id,g])=>({el:document.getElementById(id),x:g.x,y:g.y,on:false,tm:0}));
+  const ctx={pg,W,H,P,gT,gB,pts,slope,locked,kTop,kBot,hook:null};
+  ctx.place=(x,y,{hop=0,s=1,r=0,o=1}={})=>{pep.setAttribute('transform',`translate(${x} ${y-hop}) rotate(${r}) scale(${s})`);pep.style.opacity=o;
+    for(const b of brs){if(!b.el||!(o>.2&&Math.abs(y-b.y)<=33&&Math.abs(x-b.x)<=26))continue;
+      if(!b.on){b.on=true;b.el.classList.add('lk-wobble');if(ctx.hook)ctx.hook(b)}
+      clearTimeout(b.tm);b.tm=setTimeout(()=>{b.on=false;b.el.classList.remove('lk-wobble')},160)}};
   const follow=y=>{if(H>sc.clientHeight+2)sc.scrollTop=y-sc.clientHeight*.55};
-  return{pg,W,H,P,gT,gB,pts,slope,place,follow,locked,kTop,kBot};
+  ctx.follow=follow;return ctx;
 }
 function mapHead(at,pr,U){
   const z=zoneOf(at),st=pr.stars[at]||0,best=pr.pts[at];
@@ -1093,7 +1140,8 @@ function mapHead(at,pr,U){
   $('#mSub').textContent=`${timeOf(at)} s · ${TIERS[tierOf(at)].n} · `+(at<U?`${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${t('mapBest',{b:best||0})}`:t('mapTotal',{n:Progress.starCount(pr)}));
   $('#mZone').textContent=z.name;
   $('#mGo').textContent=at<U?t('replayLvl',{n:at}):t('playLvl',{n:at});
-  $('#mGo').onclick=()=>{sfx.click();mode=MODES.solo;mode.start(at);screen('game');nextRound()};
+  $('#mGo').onclick=()=>{sfx.click();if(Lives.get().n<1)return showNoLives(at);mode=MODES.solo;mode.start(at);screen('game');nextRound()};
+  paintLives();
 }
 function mapToast(html){$('#map').querySelector('.zbanner')?.remove();const b=document.createElement('div');b.className='box zbanner';b.innerHTML=html;$('#map').appendChild(b);setTimeout(()=>b.remove(),3200)}
 function showMap(o){closeModal();screen('map');mapRun(o,++mapAnim)}
@@ -1149,8 +1197,7 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
   let c;
   // salir de la página por una unión (up: por la de arriba, hacia la zona siguiente; si no, por la de abajo)
   const exitVia=async(c,k,up)=>{const G=up?c.gT:c.gB,pre=up?'#lkTop':'#lkBot';
-    if(k==='bridge'){const br=$(pre+'Br');br.classList.add('lk-wobble');play(...[.4,,90,.02,.12,.12,1,2,-3]);splash(G);
-      if(!await line(c,G,{x:G.x,y:up?-40:c.H+40},950))return false;br.classList.remove('lk-wobble');return true}
+    if(k==='bridge')return line(c,G,{x:G.x,y:up?-40:c.H+40},950);
     if(k==='tunnel'){const rk=$(pre+'Rk');rk.classList.add('lk-rumble');play(...[.5,,120,.05,.2,.3,1,2,-2]);puff(G.x,up?G.y-32:G.y+32,{n:7,col:'#7A716A',r:[1.5,3],dx:22,dy:up?42:-30,dur:900});
       if(!await tw(520,e=>c.place(G.x,G.y+(up?-8:8)*e,{s:1-.6*e,o:1-e})))return false;puff(G.x,G.y+(up?8:-8),{n:9,dx:26,dy:up?-14:14});if(!await tw(400,()=>{}))return false;rk.classList.remove('lk-rumble');return true}
     if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$(pre+'Move'),dx=(up?1:-1)*c.W*1.15,dy=dx*c.slope;
@@ -1165,7 +1212,7 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
     if(k==='rocket')$(pre+'Move').setAttribute('transform',`translate(0 ${up?280:-(c.H+140)})`)};
   // llegar a la página nueva por la unión opuesta (subiendo se llega por abajo; bajando, por arriba)
   const enterVia=async(c,k,up)=>{const G=up?c.gB:c.gT,pre=up?'#lkBot':'#lkTop';
-    if(k==='bridge'){const br=$(pre+'Br');br.classList.add('lk-wobble');splash(G);if(!await line(c,{x:G.x,y:up?c.H+40:-40},G,950))return false;br.classList.remove('lk-wobble');return true}
+    if(k==='bridge')return line(c,{x:G.x,y:up?c.H+40:-40},G,950);
     if(k==='tunnel'){const rk=$(pre+'Rk');rk.classList.add('lk-rumble');puff(G.x,G.y+(up?-6:6),{n:9,dx:26,dy:up?-16:16});if(!await tw(520,e=>c.place(G.x,G.y+(up?8:-8)*(1-e),{s:.4+.6*e,o:e})))return false;rk.classList.remove('lk-rumble');return true}
     if(k==='cable'){const m=$(pre+'Move'),dx=(up?-1:1)*c.W*1.15,dy=dx*c.slope;
       if(!await tw(1700,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q}) rotate(${(Math.sin(e*Math.PI*6)*10*(1-e)).toFixed(1)} ${G.x} ${G.y-40})`)}))return false;return tw(250,e=>c.place(G.x,G.y,{o:e}))}
@@ -1173,18 +1220,19 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
       if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${y0*(1-eout(e))})`)))return false;f.style.display='none';puff(G.x,G.y+8,{n:12,col:'#E4DDD3',r:[4,9],dx:50,dy:-8,dur:1100});quake(300);
       return tw(320,e=>c.place(G.x,G.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
     portalPulse(pre+'Pt',G);return tw(720,e=>c.place(G.x,G.y,{s:e,r:(1-e)*540,o:e}))};
+  const draw=(pg,o)=>{const c=drawPage(pg,o);c.hook=b=>{if(R0)return;play(...[.4,,90,.02,.12,.12,1,2,-3]);splash(b)};return c};
   const range=(a,b)=>Array.from({length:Math.max(0,b-a)},(_,j)=>[a+j,a+j+1]);   // tramos del camino entre los puntos a y b
   if(Math.abs(pa-pf)===1&&!R0&&(dir||unlockedNow&&pa===pf+1&&at===pageInfo(pa).from)){
     // cruce entre páginas por una unión; al completar un nivel, además: estrellas y candado
     const up=pa>pf,party=unlockedNow&&up,old=pageInfo(pf),nw=pageInfo(pa),n=old.to-old.from+1,ai=from-old.from+1,n2=nw.to-nw.from+1,ti=at-nw.from+1;
     const k=linkKind(up?old.idx:nw.idx);
-    mapHead(from,pr,U);c=drawPage(old,{at:from,U,pr,doneTo,grow:party?n:-1,walk:up?range(ai,n+1):range(0,ai)});
+    mapHead(from,pr,U);c=draw(old,{at:from,U,pr,doneTo,grow:party?n:-1,walk:up?range(ai,n+1):range(0,ai)});
     const g=prepGrow();c.place(c.P(from).x,c.P(from).y);
     if(party){hideStars(from);if(!await popStars(from))return}
     if(!await walkPath(c,$('#mwalk'),{grow:g,steps:up?n+1-ai:ai,rev:!up}))return;
     if(!await exitVia(c,k,up))return;
     await slide(up?1:-1,false);if(!alive())return;
-    c=drawPage(nw,{at,U,pr,doneTo,grow:party?0:-1,walk:up?range(0,ti):range(ti,n2+1),lockAt:party?at:0});mapHead(at,pr,U);
+    c=draw(nw,{at,U,pr,doneTo,grow:party?0:-1,walk:up?range(0,ti):range(ti,n2+1),lockAt:party?at:0});mapHead(at,pr,U);
     const g2=prepGrow(),E=up?c.gB:c.gT;c.place(E.x,E.y,{o:0});preset(c,k,up);
     await slide(up?1:-1,true);if(!alive())return;
     if(!await enterVia(c,k,up))return;
@@ -1195,14 +1243,14 @@ async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
   }
   if(pf===pa&&at!==from&&!R0){   // caminar dentro de la misma página
     const pg=pageInfo(pa),a=Math.min(at,from)-pg.from+1,b=Math.max(at,from)-pg.from+1,steps=b-a;
-    c=drawPage(pg,{at,U,pr,doneTo,grow:unlockedNow?U-pg.from:-1,walk:Array.from({length:steps},(_,j)=>[a+j,a+j+1]),lockAt:unlockedNow?at:0});
+    c=draw(pg,{at,U,pr,doneTo,grow:unlockedNow?U-pg.from:-1,walk:Array.from({length:steps},(_,j)=>[a+j,a+j+1]),lockAt:unlockedNow?at:0});
     const g=prepGrow();c.place(c.P(from).x,c.P(from).y);
     if(unlockedNow){hideStars(from);if(!await popStars(from))return;if(!await unlockNode(c))return}
     if(!await walkPath(c,$('#mwalk'),{grow:g,steps,rev:at<from}))return;
     pop();if(unlockedNow)play(...[,,1320,.01,.05,.15,1,1.5]);return;
   }
   await slide(dir,false);if(!alive())return;
-  c=drawPage(pageInfo(pa),{at,U,pr,doneTo:U});const p=c.P(at);c.place(p.x,p.y);c.follow(p.y);
+  c=draw(pageInfo(pa),{at,U,pr,doneTo:U});const p=c.P(at);c.place(p.x,p.y);c.follow(p.y);
   await slide(dir,true);pop();
 }
 $('#mBack').onclick=()=>{sfx.click();showHome()};
