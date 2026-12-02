@@ -23,12 +23,14 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
   - Premio por rapidez: cuanto menos tardás en adivinar, más puntos. Si la resolvés al instante, sumás hasta un 50% más de la bolsa; el premio baja de a poco hasta 0 a los 60 segundos.
   - Gana quien suma más y guarda sus monedas sobrantes para la próxima batalla.
   - **Online**: uno toca "Online: crear sala" y le pasa el código de 4 letras al otro, que entra con "Online: unirme". Cada uno juega en su teléfono. Mientras uno adivina, el otro lo mira en vivo. Cada teléfono guarda sus propios ahorros.
+  - **En CrazyGames**: el que crea la sala puede copiar un link de invitación, y quien lo abre entra directo a la sala. También funcionan los botones de invitar y unirse de la plataforma, y el nombre del duelo es tu usuario de CrazyGames.
 - **Desafío del día**: la misma palabra para todos, cambia a medianoche. Tiene un botón para copiar el resultado y compartirlo.
 - **Pepe dibujado a lápiz**: cada error dibuja una parte del cuerpo, con raspado de lápiz, y Pepe cambia de cara a medida que se complica.
 - **Mapa por zonas**: cada zona es una página (Pradera, Bosque, Montañas, Volcán y Espacio; el Espacio, de a 8 niveles). Para pasar de una zona a otra, Pepe cruza una unión: un puente, un túnel, un teleférico, un cohete o un portal. Se anima al subir y al bajar, y la de arriba queda con candado hasta que llegás.
   - Al ganar un nivel aparecen tus estrellas, el candado del nivel siguiente se abre con destellos y Pepe camina dejando huellas.
   - Cada zona tiene su clima y sus animales: viento, conejo y mariposa en la Pradera; lluvia y pájaros en el Bosque; nieve y un águila en las Montañas; brasas, humo y una lagartija en el Volcán; estrellas fugaces y un perrito astronauta en el Espacio.
   - En la casa de Pepe, al comienzo del mapa, flamea la bandera del idioma que elegiste (blanca si es Latinoamérica neutro).
+  - Pepe lleva una **mochila** y, si no tocás nada por unos segundos, se entretiene: se rasca la cabeza, mira al cielo, mira hacia ambos lados, camina de un lado a otro, bosteza, te saluda, silba, estornuda, baila o da una pirueta. A veces saca algo de la mochila y hace burbujas, salta la cuerda, hace malabares con naranjas o arma un avión de papel y lo lanza. Con cualquier toque vuelve a esperarte.
 - **Música original**: el mapa tiene su tema, y cada zona tiene uno propio mientras jugás:
   - Pradera: marimba y ukelele.
   - Bosque: flauta y pizzicato.
@@ -37,6 +39,7 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
   - Espacio: arpegios y campanas con eco.
   La música siempre suena a su velocidad natural, para acompañar sin estresar. Se puede apagar con el botón de la nota musical en el mapa.
 - **Sonidos de error variados**: 8 sonidos distintos que nunca se repiten dos veces seguidas y suenan más urgentes a medida que fallás. El fallo final es un trombón triste inconfundible.
+- **Vertical u horizontal**: con el celular acostado o en una ventana ancha, cada pantalla se acomoda en dos columnas (por ejemplo, Pepe a la izquierda y el teclado a la derecha).
 - Sonidos, vibración, confeti, modo oscuro y teclado físico o en pantalla, con Ñ.
 
 ## Instalarlo en el teléfono
