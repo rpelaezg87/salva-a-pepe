@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" translate="no">
 <head>
 <meta charset="utf-8">
+<meta name="google" content="notranslate">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#FFCF3D">
 <title>Save Pepe!</title>
@@ -481,7 +482,11 @@ $('#mMusic').onclick=()=>{
   store.set('music',musicOn);paintMusic();if(!musicOn)stopMusic();else startMusic();
 };
 // en el celular: si la app pasa a segundo plano, se pausa todo el audio
-document.addEventListener('visibilitychange',()=>{if(!zzfxX)return;try{document.hidden?zzfxX.suspend():zzfxX.resume()}catch(e){}});
+// al volver, se reanuda; el celular a veces no lo permite sin un toque, así que también se reintenta con cada toque o tecla
+const wakeAudio=()=>{if(!zzfxX||document.hidden)return;try{if(zzfxX.state!=='running')zzfxX.resume().catch(()=>{})}catch(e){}};
+document.addEventListener('visibilitychange',()=>{if(!zzfxX)return;try{document.hidden?zzfxX.suspend():wakeAudio()}catch(e){}});
+addEventListener('pageshow',wakeAudio);addEventListener('focus',wakeAudio);
+addEventListener('pointerdown',wakeAudio,true);addEventListener('keydown',wakeAudio,true);
 // iOS/Android solo permiten sonido después de un toque: cargamos al primer toque
 addEventListener('pointerdown',()=>loadSounds(),{once:true});addEventListener('keydown',()=>loadSounds(),{once:true});
 function setMute(){$('#wave').style.display=muted?'none':'';$('#mute').setAttribute('aria-pressed',String(!muted))}
@@ -1036,18 +1041,20 @@ const Duel={
   startProg(){
     clearInterval(this.progT);if(!this.online())return;const turn=this.st.turn;
     this.progT=setInterval(()=>{if(!R||mode!==MODES.duel||this.st.turn!==turn||this.st.phase!=='play'){clearInterval(this.progT);return}
-      this.net.send({t:'prog',turn,mask:R.chars.map((c,i)=>R.got.has(R.norm[i])?c:'_').join(''),err:R.err,left:Math.max(0,Math.ceil(S.left))})},700);
+      this.net.send({t:'prog',turn,mask:R.chars.map((c,i)=>R.got.has(R.norm[i])?c:'_').join(''),miss:[...R.got].filter(k=>!R.norm.includes(k)).join(''),err:R.err,left:Math.max(0,Math.ceil(S.left))})},700);
   },
   spectate(){const D=this.st,g=this.g(),b=BAGS[D.bag];
     this.view(`${this.head(t('roundOf',{r:D.r,n:D.rounds}),t('guessing',{g:esc(g.name)}))}${this.wallets(D.g)}
       <div class="box" style="padding:18px;text-align:center">
         <p style="margin:0">${t('specWord',{bag:b.low,s:D.secs})}</p>
+        ${D.word?`<div class="clue" style="margin-top:12px"><span class="cat">${esc(D.word.c)}</span><span>${esc(D.word.p)}</span></div>`:''}
         <p class="disp" id="spMask" style="font-size:clamp(26px,8vw,40px);letter-spacing:.18em;margin:14px 0;overflow-wrap:anywhere">${'_'.repeat(D.word?[...D.word.w].length:5)}</p>
-        <div class="score2"><div><b id="spErr">0</b><span>${t('errOf6')}</span></div><span></span><div><b id="spLeft">${D.secs}</b><span>${t('seconds')}</span></div></div></div>
+        <div class="score2"><div><b id="spErr">0</b><span>${t('errOf6')}</span></div><span></span><div><b id="spLeft">${D.secs}</b><span>${t('seconds')}</span></div></div>
+        <p class="note" style="margin:10px 0 0">${t('missed')} <b id="spMiss" style="letter-spacing:.2em;color:var(--coral)">—</b></p></div>
       <p class="note" style="text-align:center">${t('watchLive')}</p>`);
     if(this.spec&&this.spec.turn===D.turn)this.paintSpec();
   },
-  paintSpec(){const s=this.spec;if(!$('#spMask'))return;$('#spMask').textContent=s.mask.split('').join(' ');$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left},
+  paintSpec(){const s=this.spec;if(!$('#spMask'))return;$('#spMask').textContent=s.mask.split('').join(' ');$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left;$('#spMiss').textContent=s.miss||'—'},
   spectResult(){const D=this.st,g=this.g(),c=this.c(),L=D.last,turn=D.turn;
     this.view(`${this.head(L.win?t('gSaved',{g:esc(g.name)}):L.why==='tiempo'?t('timeUp'):t('poor'),t('roundOf',{r:D.r,n:D.rounds}))}
       <div class="box" style="padding:16px;text-align:center"><p style="margin:0">${t('wordWas')}</p><p class="reveal">${esc(D.word?D.word.w:'')}</p>
@@ -1167,7 +1174,7 @@ const Duel={
       else if(m.t==='full')this.netError(t('full'));
     }
   },
-  onProg(m){if(!this.st||m.turn!==this.st.turn)return;this.spec={turn:m.turn,mask:String(m.mask||''),err:m.err|0,left:m.left|0};this.paintSpec()},
+  onProg(m){if(!this.st||m.turn!==this.st.turn)return;this.spec={turn:m.turn,mask:String(m.mask||''),miss:String(m.miss||'').slice(0,26),err:m.err|0,left:m.left|0};this.paintSpec()},
   askRematch(){const sv=store.get('onlineSavings',0);
     this.view(`${this.head(t('rematch'),t('waitRival'))}<div class="box" style="padding:20px;text-align:center"><p class="disp" style="font-size:22px;margin:0">${t('rematchWait')}</p></div>
       <button class="btn alt" id="dhome">${t('exit')}</button>`);
