@@ -231,6 +231,8 @@ clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
 @keyframes fxfloat{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(46px,-28px) rotate(16deg)}}
 /* uniones entre páginas del mapa */
 .fx-ripple{animation:fxrip 2.4s linear infinite}
+.fx-flag{animation:fxflag 1.6s ease-in-out infinite alternate;transform-origin:0 50%;transform-box:fill-box}
+@keyframes fxflag{from{transform:skewY(-4deg) scaleX(.94)}to{transform:skewY(4deg) scaleX(1)}}
 @keyframes fxrip{0%{transform:translateX(-14px);opacity:0}30%{opacity:1}100%{transform:translateX(28px);opacity:0}}
 .fx-swirl{stroke-dasharray:9 7;animation:fxswirl 1.1s linear infinite}
 @keyframes fxswirl{to{stroke-dashoffset:-32}}
@@ -1058,10 +1060,27 @@ function pageInfo(idx){const z=ZONES[Math.min(idx,4)],from=idx<4?z.from:21+(idx-
 const pageIdxOf=l=>l<21?ZONES.indexOf(zoneOf(l)):4+Math.floor((l-21)/SPACE_PAGE);
 const linkKind=idx=>['bridge','tunnel','cable','rocket'][idx]||'portal';   // unión entre la página idx y la siguiente
 /* dibujo de cada unión; side: 'top' (salida hacia la zona siguiente) o 'bot' (llegada desde la anterior) */
+/* Bandera en la casa de Pepe: la del idioma elegido (dibujada en SVG; los emojis de banderas no se ven en todos los equipos).
+   Latinoamérica neutro lleva una bandera blanca. Coordenadas: rectángulo de 24×16 con el borde izquierdo en el mástil. */
+function flagArt(id){
+  const st=(y,h,c)=>`<rect y="${y}" width="24" height="${h}" fill="${c}"/>`,sun=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#FCD116" stroke="#C9A100" stroke-width=".4"/>`;
+  switch(id){
+    case 'es-UY':return st(0,16,'#fff')+[1,3,5,7].map(i=>st(i*1.78,1.78,'#0038A8')).join('')+`<rect width="9.6" height="8.9" fill="#fff"/>`+sun(4.8,4.45,2.4);
+    case 'es-AR':return st(0,5.33,'#74ACDF')+st(5.33,5.34,'#fff')+st(10.67,5.33,'#74ACDF')+sun(12,8,1.8);
+    case 'es-MX':return`<rect width="8" height="16" fill="#006847"/><rect x="8" width="8" height="16" fill="#fff"/><rect x="16" width="8" height="16" fill="#CE1126"/><circle cx="12" cy="8" r="2" fill="#8C6A3C"/>`;
+    case 'es-ES':return st(0,4,'#AA151B')+st(4,8,'#F1BF00')+st(12,4,'#AA151B')+`<rect x="5" y="6" width="3" height="4" rx=".6" fill="#AA151B"/>`;
+    case 'es-VE':return st(0,5.33,'#FCE300')+st(5.33,5.34,'#00247D')+st(10.67,5.33,'#CF142B')+[0,1,2,3,4,5,6,7].map(i=>{const x=12+Math.cos(Math.PI*(.85-.7*i/7))*4.6,y=9.4-Math.sin(Math.PI*(.85-.7*i/7))*3.2;return`<circle cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r=".55" fill="#fff"/>`}).join('');
+    case 'es-CU':return[0,1,2,3,4].map(i=>st(i*3.2,3.2,i%2?'#fff':'#002A8F')).join('')+`<path d="M0 0L13.9 8L0 16Z" fill="#CF142B"/><path d="M4.6 5.6l.7 2h2.1l-1.7 1.3.6 2-1.7-1.2-1.7 1.2.6-2-1.7-1.3h2.1z" fill="#fff"/>`;
+    case 'en':return[0,1,2,3,4,5,6].map(i=>st(i*2.29,1.14,'#B22234')).join('')+`<rect width="10" height="8.6" fill="#3C3B6E"/>`+[[2,2],[5,2],[8,2],[3.5,4.3],[6.5,4.3],[2,6.6],[5,6.6],[8,6.6]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r=".55" fill="#fff"/>`).join('');
+    default:return st(0,16,'#FBFAF4');   // Latinoamérica neutro: bandera blanca
+  }
+}
 function linkArt(kind,side,cx,gy,W,slope){
   const id=side==='top'?'lkTop':'lkBot',L='stroke="var(--line)" stroke-width="2" stroke-linejoin="round"';
   if(kind==='house')return`<g transform="translate(${cx} ${gy+4})"><path d="M-26 6V-16L0 -34L26 -16V6Z" fill="#E9DCC0" ${L}/><path d="M-32 -14L0 -40L32 -14" fill="none" stroke="var(--terra)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="-7" y="-12" width="14" height="18" rx="7" fill="#8A5A3B" ${L}/><rect x="12" y="-14" width="9" height="8" fill="#BCD0CC" ${L}/><path d="M14 -31v-9h6v5" fill="#9A8F86" ${L}/></g>`;
+    <rect x="-7" y="-12" width="14" height="18" rx="7" fill="#8A5A3B" ${L}/><rect x="12" y="-14" width="9" height="8" fill="#BCD0CC" ${L}/><path d="M14 -31v-9h6v5" fill="#9A8F86" ${L}/>
+    <path d="M-20 -19V-62" stroke="#6E6A70" stroke-width="2.4" stroke-linecap="round"/><circle cx="-20" cy="-63" r="2.2" fill="var(--ochre)" stroke="var(--line)" stroke-width="1"/>
+    <g transform="translate(-19 -61)"><g class="fx-flag"><clipPath id="flagc"><rect width="24" height="16" rx="1"/></clipPath><g clip-path="url(#flagc)">${flagArt(LANG.id)}</g><rect width="24" height="16" rx="1" fill="none" stroke="var(--line)" stroke-width="1.2"/></g></g></g>`;
   if(kind==='bridge'){const y0=gy-15,y1=gy+15;
     return`<path d="M0 ${y0}Q${W*.25} ${y0-7} ${W*.5} ${y0}T${W} ${y0}V${y1}Q${W*.75} ${y1+7} ${W*.5} ${y1}T0 ${y1}Z" fill="#9EC5CF" stroke="var(--line)" stroke-width="2"/>
       <g class="fx">${[0,1,2,3,4,5].map(k=>`<path class="fx-ripple" style="animation-delay:-${(k*.6).toFixed(1)}s" d="M${(W*k/6+8).toFixed(0)} ${gy+(k%2?5:-4)}q6 -4 12 0t12 0" fill="none" stroke="#F4FAFB" stroke-width="1.8" stroke-linecap="round"/>`).join('')}</g>
