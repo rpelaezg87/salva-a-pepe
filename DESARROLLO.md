@@ -8,12 +8,34 @@ El código ya está en https://github.com/rpelaezg87/salva-a-pepe. Para publicar
 3. En uno o dos minutos el juego queda en `https://rpelaezg87.github.io/salva-a-pepe/`.
 
 ## Actualizar el juego
-Subí los archivos cambiados y, en `sw.js`, cambiá `VERSION = 'pepe-v2'` por `'pepe-v3'` (y así cada vez). Los teléfonos reciben la versión nueva la siguiente vez que abran el juego. Si no cambiás la versión, siguen mostrando la vieja.
+Subí los archivos cambiados y, en `sw.js`, subí en uno el número de `VERSION` (hoy va por `'pepe-v20'`, la próxima sería `'pepe-v21'`). El juego busca primero en internet el código y los textos, así que los teléfonos con conexión ven la versión nueva enseguida; cambiar la versión hace que también se renueve la copia guardada para jugar sin conexión.
 
 ## Sobre el modo online
 El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y el código de sala sirve para que se encuentren. Usa el servidor público gratuito de PeerJS (0.peerjs.com) y sus servidores de reenvío para redes móviles. No necesita cuentas ni que pagues nada, pero es un servicio comunitario sin garantía. Si algún día deja de responder, se puede usar un servidor propio de PeerJS. Para probar con un servidor propio, agregá `?peer=host:puerto` a la dirección del juego.
 
 Solo funciona en la versión publicada (por ejemplo, GitHub Pages), no abriendo `index.html` como archivo local.
+
+## CrazyGames
+El juego está preparado para publicarse en CrazyGames con su SDK v3 (documentación: https://docs.crazygames.com/sdk/intro/). Todo el código está en el objeto `CG`, al principio del script de `index.html`.
+
+**Cuándo se carga.** El SDK (`https://sdk.crazygames.com/crazygames-sdk-v3.js`) se descarga solo si el juego corre dentro de un marco (iframe) o en un dominio de CrazyGames. Abierto directamente, como en GitHub Pages, no se descarga nada. Si se carga en otro sitio que no es CrazyGames, el SDK informa el entorno `disabled` y el juego deja de usarlo: fuera de CrazyGames sus funciones dan error, por eso todas las llamadas están protegidas y no cortan el juego si algo falla.
+
+**Qué le avisa el juego a la plataforma.**
+- `gameplayStart()` cuando empieza una ronda (en `nextRound`), en cualquier modo.
+- `gameplayStop()` cuando termina la ronda (en `end`) y cada vez que se sale de la pantalla de juego (en `screen`). CrazyGames pide no llamarlo cuando el jugador cambia de pestaña; eso lo manejan ellos.
+- `happytime()` solo al llegar a una zona nueva del mapa después de ganar. Lo piden usar con moderación.
+- **Silencio**: si la plataforma pide silencio (`settings.muteAudio`), se apagan los efectos y la música, por encima del ajuste del juego (variable `platMute`). Cuando lo levanta, vuelve la música que estaba sonando.
+
+No se usan anuncios, cuentas ni otras funciones del SDK. Si algún día se agregan anuncios, hay que silenciar el juego mientras se muestran.
+
+**Probarlo en la computadora.** Serví la carpeta con un servidor local y abrí el juego dentro de un iframe desde otra dirección (por ejemplo, una página en `localhost` que muestre `http://127.0.0.1:<puerto>/`). En `localhost` y `127.0.0.1` el SDK funciona en modo `local`: no muestra anuncios y sirve para ver que no haya errores. Para forzar ese modo en otra dirección, agregá `?useLocalSdk=true`.
+
+**Qué subir.** Un ZIP con `index.html`, `i18n.js`, `sw.js`, `manifest.webmanifest`, `confetti.browser.js` y las carpetas `data`, `icons`, `sounds` y `vendor`. No hacen falta `README.md`, `DESARROLLO.md` ni `tools`. Subilo **como archivos, no como iframe**: el progreso se guarda en LocalStorage, y el guardado automático de CrazyGames no funciona con juegos en iframe (en ese caso habría que usar el Data Module del SDK). En el formulario, a "Does your game save progress?" respondé **"Yes, using LocalStorage"**.
+
+**Cosas a tener en cuenta.**
+- El modo online usa el servidor público de PeerJS (ver abajo): necesita conexión y depende de un servicio externo.
+- Dentro de CrazyGames el botón "Instalar" no aparece; el juego se instala solo desde su propia dirección (GitHub Pages).
+- Antes de enviarlo, CrazyGames pide que otra persona lo juegue de principio a fin.
 
 ## Idiomas
 - Inglés es el idioma por defecto. El español va por país: `es-UY` (Uruguay), `es-AR` (Argentina), `es-MX` (México), `es-ES` (España), `es-VE` (Venezuela), `es-CU` (Cuba) y `es-419` (Latinoamérica neutro).
@@ -35,5 +57,5 @@ Todo está en `index.html`, en cinco bloques:
 1. **Datos**: niveles, tiempos y frases de Pepe.
 2. **Servicios**: guardado local, sonido (ZzFX) y banco de palabras.
 3. **Motor**: reglas puras del ahorcado, sin pantalla. Lo reutiliza cualquier modo.
-4. **Modos**: objetos con `start`, `wordFor`, `timeFor`, `onWin` y `onLose`. Para sumar *Jugador vs jugador* o *Varios vs IA* se agrega otro objeto en `MODES`.
-5. **Interfaz**: dibujo a lápiz, teclado, marcador y ventanas de resultado.
+4. **Modos**: objetos con `start`, `wordFor`, `timeFor`, `onWin` y `onLose` (1 jugador, desafío del día y duelo). Para sumar un modo nuevo se agrega otro objeto en `MODES`.
+5. **Interfaz**: dibujo a lápiz, teclado, marcador, ventanas de resultado, vidas (`Lives`: 3, una nueva cada 5 minutos), el mapa por páginas (`drawPage` y `mapRun`, con las uniones entre zonas) y el duelo (`Duel`).
