@@ -188,7 +188,7 @@ clip-path:polygon(10px 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,10p
 .mhead h2{font-size:30px}.mhead .icon{flex:none}.mhead small{display:block;color:var(--muted);font-size:14px}
 .zone-tag{flex:none;font-family:"Londrina Solid",system-ui,sans-serif;font-size:16px;letter-spacing:.05em;text-transform:uppercase;padding:4px 16px;background:var(--sage-d);color:var(--paper);white-space:nowrap;
 clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
-.mscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;padding:0;scroll-behavior:smooth;overscroll-behavior:contain}
+.mscroll{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;position:relative;padding:0;overscroll-behavior:contain}
 .mscroll::before{filter:none}
 .mscroll svg{display:block;width:100%}
 .mscroll text{font-family:"Londrina Solid",system-ui,sans-serif}
@@ -225,6 +225,14 @@ clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
 @keyframes fxwiggle{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 .fx-float{animation:fxfloat 9s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:center}
 @keyframes fxfloat{from{transform:translate(0,0) rotate(-14deg)}to{transform:translate(46px,-28px) rotate(16deg)}}
+/* uniones entre páginas del mapa */
+.fx-ripple{animation:fxrip 2.4s linear infinite}
+@keyframes fxrip{0%{transform:translateX(-14px);opacity:0}30%{opacity:1}100%{transform:translateX(28px);opacity:0}}
+.fx-swirl{stroke-dasharray:9 7;animation:fxswirl 1.1s linear infinite}
+@keyframes fxswirl{to{stroke-dashoffset:-32}}
+.fx-flame{animation:fxflame .12s steps(2) infinite alternate;transform-box:fill-box;transform-origin:top}
+@keyframes fxflame{to{transform:scaleY(1.35)}}
+#lkTop:focus-visible,#lkBot:focus-visible,.node:focus-visible{outline:3px solid var(--ochre);outline-offset:-3px}
 @keyframes fxshoot{0%,82%{opacity:0;transform:translate(0,0)}86%{opacity:1}100%{opacity:0;transform:translate(-150px,75px)}}
 .zbanner{position:absolute;left:50%;top:104px;transform:translateX(-50%);z-index:2;text-align:center;padding:12px 18px;width:min(88%,360px);animation:drop .5s cubic-bezier(.3,1.6,.5,1)}
 .zbanner b{font-family:"Londrina Solid",system-ui,sans-serif;font-weight:400;font-size:26px;text-transform:uppercase;display:block;line-height:1.05}
@@ -927,8 +935,6 @@ const ZONES=[
   {from:21,to:1e9,bg:'#33405F',deco:'star'}];
 ZONES.forEach((z,i)=>{[z.name,z.art,z.msg]=t('zones')[i]});   // nombre, "a la Pradera", mensaje al llegar
 const zoneOf=l=>ZONES.find(z=>l>=z.from&&l<=z.to);
-const STEP=92;
-let mapAnim=0,lastMap=null;
 function star(cx,cy,r,on){let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}
   return`<path d="${d}z" fill="${on?'var(--sun)':'var(--soft)'}" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>`}
 function deco(kind,x,y){
@@ -999,29 +1005,63 @@ function animals(kind,y1,y2,W,zi){
   }
   return`<g class="fx">${g}</g>`;
 }
-function showMap({at,from=at,unlockedNow=false}){
-  closeModal();screen('map');mapAnim++;const my=mapAnim;lastMap={at};
-  const pr=Progress.get(),U=pr.unlocked;at=Math.max(1,Math.min(at,U));from=Math.max(1,Math.min(from,U));
-  const sc=$('#mscroll'),svg=$('#msvg'),W=Math.max(280,sc.clientWidth);
-  const N=Math.max(U+5,12),H=N*STEP+110,amp=Math.min(W*.28,140);
-  const P=i=>({x:W/2+Math.sin((i-1)*1.05)*amp,y:H-70-(i-1)*STEP});
-  const seg=(a,b)=>{const p=P(a),q=P(b);return`M${p.x} ${p.y}C${p.x} ${p.y-STEP/2} ${q.x} ${q.y+STEP/2} ${q.x} ${q.y}`};
-  const segs=(a,b)=>{let d='';for(let i=a;i<b;i++)d+=seg(i,i+1);return d};
-  let out='',ani='';
-  for(const z of ZONES){if(z.from>N)break;const top=Math.min(z.to,N),y1=z.to>=N?0:P(top).y-STEP/2,y2=z.from===1?H:P(z.from).y+STEP/2;
-    out+=`<rect x="0" y="${y1}" width="${W}" height="${y2-y1}" fill="${z.bg}"/>`;
-    for(let k=0;k<Math.ceil((y2-y1)/70);k++){const left=k%2===0,x=left?16+((k*37)%28):W-16-((k*53)%28),y=y2-30-k*70;if(y>y1+20){out+=deco(z.deco,x,y);if(z.deco==='volcano')out+=smoke(x,y)}}
-    out+=weather(z.deco,y1,y2,W,ZONES.indexOf(z));ani+=animals(z.deco,y1,y2,W,ZONES.indexOf(z));
-    out+=`<text x="${W-12}" y="${y2-12}" text-anchor="end" font-size="15" fill="${z.deco==='star'?'#F1EBDA':'#3B2433'}" opacity=".75">${z.name}</text>`;}
-  const all=segs(1,N);
-  out+=`<path d="${all}" fill="none" stroke="#ffffffb0" stroke-width="16" stroke-linecap="round"/>`;
-  out+=`<path d="${all}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>`;
-  const doneTo=unlockedNow?U-1:U;
-  if(doneTo>1)out+=`<path d="${segs(1,doneTo)}" fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`;
-  if(unlockedNow&&U>1)out+=`<path id="mnew" d="${seg(U-1,U)}" fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`;
-  if(at!==from)out+=`<path id="mwalk" d="${segs(Math.min(at,from),Math.max(at,from))}" fill="none" stroke="none"/>`;
-  out+=ani;   // animales: sobre el camino, debajo de los niveles
-  for(let i=1;i<=N;i++){const p=P(i),isDone=i<U,isNext=i===U,open=i<=U;
+/* ---------- Mapa por páginas ----------
+   Cada zona es una página (el Espacio, de a 8 niveles). No se baja libremente: entre páginas hay una unión
+   (puente, túnel, teleférico, cohete o portal) y Pepe la cruza para llegar a la zona siguiente. */
+const SPACE_PAGE=8,TOPZ=112,BOTZ=104;
+function pageInfo(idx){const z=ZONES[Math.min(idx,4)],from=idx<4?z.from:21+(idx-4)*SPACE_PAGE;return{idx,z,from,to:idx<4?z.to:from+SPACE_PAGE-1}}
+const pageIdxOf=l=>l<21?ZONES.indexOf(zoneOf(l)):4+Math.floor((l-21)/SPACE_PAGE);
+const linkKind=idx=>['bridge','tunnel','cable','rocket'][idx]||'portal';   // unión entre la página idx y la siguiente
+/* dibujo de cada unión; side: 'top' (salida hacia la zona siguiente) o 'bot' (llegada desde la anterior) */
+function linkArt(kind,side,cx,gy,W,slope){
+  const id=side==='top'?'lkTop':'lkBot',L='stroke="var(--line)" stroke-width="2" stroke-linejoin="round"';
+  if(kind==='house')return`<g transform="translate(${cx} ${gy+4})"><path d="M-26 6V-16L0 -34L26 -16V6Z" fill="#E9DCC0" ${L}/><path d="M-32 -14L0 -40L32 -14" fill="none" stroke="var(--terra)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="-7" y="-12" width="14" height="18" rx="7" fill="#8A5A3B" ${L}/><rect x="12" y="-14" width="9" height="8" fill="#BCD0CC" ${L}/><path d="M14 -31v-9h6v5" fill="#9A8F86" ${L}/></g>`;
+  if(kind==='bridge'){const y0=gy-15,y1=gy+15;
+    return`<path d="M0 ${y0}Q${W*.25} ${y0-7} ${W*.5} ${y0}T${W} ${y0}V${y1}Q${W*.75} ${y1+7} ${W*.5} ${y1}T0 ${y1}Z" fill="#9EC5CF" stroke="var(--line)" stroke-width="2"/>
+      <g class="fx">${[0,1,2,3,4,5].map(k=>`<path class="fx-ripple" style="animation-delay:-${(k*.6).toFixed(1)}s" d="M${(W*k/6+8).toFixed(0)} ${gy+(k%2?5:-4)}q6 -4 12 0t12 0" fill="none" stroke="#F4FAFB" stroke-width="1.8" stroke-linecap="round"/>`).join('')}</g>
+      <g transform="translate(${cx} ${gy})"><rect x="-18" y="-27" width="36" height="54" fill="var(--woodL)" ${L}/>${[-18,-11,-4,3,10,17].map(y=>`<path d="M-18 ${y}h36" stroke="var(--wood)" stroke-width="1.6"/>`).join('')}
+      <path d="M-22 -31V31M22 -31V31" stroke="var(--wood)" stroke-width="4" stroke-linecap="round"/>${[-31,0,31].map(y=>`<circle cx="-22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/><circle cx="22" cy="${y}" r="3.4" fill="var(--wood)" ${L}/>`).join('')}</g>`}
+  if(kind==='tunnel'){const top=gy-30,bot=gy+28;
+    const arch=side==='top'?`M${cx-17} ${bot+5}V${gy-2}a17 17 0 0 1 34 0V${bot+5}Z`:`M${cx-17} ${top-7}V${gy+2}a17 17 0 0 0 34 0V${top-7}Z`;
+    return`<path d="M0 ${top+6}L${W*.12} ${top-4}L${W*.3} ${top+4}L${W*.46} ${top-8}L${W*.62} ${top+2}L${W*.8} ${top-6}L${W} ${top+4}V${bot}L${W*.8} ${bot+6}L${W*.6} ${bot-2}L${W*.4} ${bot+6}L${W*.2} ${bot-2}L0 ${bot+4}Z" fill="#A39A90" ${L}/>
+      <path d="M${W*.1} ${gy}l10 -6M${W*.86} ${gy+6}l-8 -5M${W*.3} ${gy+12}l9 3M${W*.7} ${gy-14}l7 4" stroke="var(--line)" stroke-width="1.4" opacity=".4"/><path d="${arch}" fill="#2B1F27" ${L}/>`}
+  if(kind==='cable'){const ya=gy-40,yAt=x=>ya+(x-cx)*slope;   // cable recto; la cabina cuelga en la puerta
+    const tower=x=>`<path d="M${x} ${yAt(x)-6}V${yAt(x)+70}M${x-8} ${yAt(x)+70}L${x} ${yAt(x)+40}L${x+8} ${yAt(x)+70}" fill="none" stroke="#6E6A70" stroke-width="3" stroke-linecap="round"/>`;
+    return`${tower(W*.12)}${tower(W*.88)}<path d="M-10 ${yAt(-10)}L${W+10} ${yAt(W+10)}" stroke="var(--line)" stroke-width="2"/>
+      <g id="${id}Move"><g transform="translate(${cx} ${ya})"><path d="M0 0V12" stroke="var(--line)" stroke-width="2"/><circle r="3.2" fill="var(--line)"/>
+      <rect x="-17" y="12" width="34" height="27" rx="6" fill="var(--terra)" ${L}/><rect x="-12" y="16" width="24" height="10" rx="2" fill="#DCEBF0" ${L}/></g></g>`}
+  if(kind==='rocket')return`<g transform="translate(${cx} ${gy})"><path d="M-30 6h60M-24 6l-6 12M24 6l6 12" stroke="#6E6A70" stroke-width="3" stroke-linecap="round"/><rect x="-32" y="2" width="64" height="7" rx="2" fill="#8E9BA6" ${L}/></g>
+    <g id="${id}Move"><g transform="translate(${cx} ${gy+2})"><g id="${id}Flame" style="display:none"><path class="fx-flame" d="M-9 0q9 30 9 30q0 0 9-30z" fill="var(--ochre)"/><path class="fx-flame" d="M-4 0q4 16 4 16q0 0 4-16z" fill="var(--terra)"/></g>
+      <path d="M-14 -14l-11 14h11zM14 -14l11 14h-11z" fill="var(--terra)" ${L}/><path d="M0 -66q15 15 15 42v24h-30v-24q0-27 15-42z" fill="#F1EBDA" ${L}/>
+      <circle cy="-36" r="6.5" fill="#BCD0CC" ${L}/><path d="M-15 -10h30" stroke="var(--terra)" stroke-width="3"/></g></g>`;
+  return`<g transform="translate(${cx} ${gy-6})"><ellipse rx="34" ry="15" fill="#2B1F3A" stroke="#C7B8F0" stroke-width="3"/><ellipse class="fx-swirl" rx="24" ry="9" fill="none" stroke="#8F7BC8" stroke-width="3"/><ellipse class="fx-swirl" rx="13" ry="5" fill="none" stroke="#E2D9FA" stroke-width="2" style="animation-direction:reverse"/></g>`;
+}
+let mapAnim=0,lastMap=null;
+function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null}){
+  const sc=$('#mscroll'),svg=$('#msvg'),W=Math.max(280,sc.clientWidth),n=pg.to-pg.from+1;
+  const H=Math.max(sc.clientHeight,TOPZ+BOTZ+n*50),step=(H-TOPZ-BOTZ)/n,amp=Math.min(W*.27,130),cx=W/2,slope=-90/(W+20);
+  const P=i=>({x:cx+Math.sin((i-1)*1.05)*amp,y:H-BOTZ-(i-pg.from+.5)*step});
+  const gT={x:cx,y:62},gB={x:cx,y:H-46},pts=[gB];for(let i=pg.from;i<=pg.to;i++)pts.push(P(i));pts.push(gT);
+  const cv=(a,b)=>{const k=(a.y-b.y)/2;return`M${a.x} ${a.y}C${a.x} ${a.y-k} ${b.x} ${b.y+k} ${b.x} ${b.y}`};
+  const reached=j=>j<=n?pg.from+j-1<=doneTo:doneTo>pg.to;   // ¿Pepe ya llegó al punto j del camino?
+  const kBot=pg.idx===0?'house':linkKind(pg.idx-1),kTop=linkKind(pg.idx),locked=U<=pg.to;
+  let out=`<rect width="${W}" height="${H}" fill="${pg.z.bg}"/>`;
+  for(let k=0,y=H-BOTZ-24;y>TOPZ+24;k++,y-=70){const x=k%2===0?16+((k*37)%28):W-16-((k*53)%28);out+=deco(pg.z.deco,x,y);if(pg.z.deco==='volcano')out+=smoke(x,y)}
+  out+=weather(pg.z.deco,0,H,W,pg.idx);
+  const road=pts.slice(1).map((p,j)=>cv(pts[j],p)).join('');
+  out+=`<path d="${road}" fill="none" stroke="#ffffffb0" stroke-width="16" stroke-linecap="round"/><path d="${road}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>`;
+  const red=pts.slice(1).map((p,j)=>reached(j+1)&&j!==grow?cv(pts[j],p):'').join('');
+  if(red)out+=`<path d="${red}" fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`;
+  if(grow>=0)out+=`<path id="mnew" d="${cv(pts[grow],pts[grow+1])}" fill="none" stroke="var(--coral)" stroke-width="7" stroke-linecap="round"/>`;
+  if(walk)out+=`<path id="mwalk" d="${walk.map(([a,b])=>cv(pts[a],pts[b])).join('')}" fill="none" stroke="none"/>`;
+  // uniones: abajo vuelve a la zona anterior; arriba lleva a la siguiente (con candado si todavía no se llegó)
+  const prev=pg.idx>0?pageInfo(pg.idx-1):null,next=pageInfo(pg.idx+1);
+  out+=`<g id="lkBot" ${prev?`data-go="down" role="button" tabindex="0" aria-label="${esc(t('linkDown',{z:prev.z.name}))}" style="cursor:pointer"`:''}><rect x="0" y="${H-BOTZ+10}" width="${W}" height="${BOTZ-10}" fill="transparent"/>${linkArt(kBot,'bot',cx,gB.y,W,slope)}</g>`;
+  out+=`<g id="lkTop" data-go="up" role="button" tabindex="0" aria-label="${esc(locked?t('linkLocked',{n:pg.to}):t('linkUp',{z:next.z.name}))}" style="cursor:pointer"><rect x="0" y="0" width="${W}" height="${TOPZ-8}" fill="transparent"/>
+    <g ${locked?'opacity=".5"':''}>${linkArt(kTop,'top',cx,gT.y,W,slope)}</g>${locked?`<g transform="translate(${cx+44} ${gT.y-4})"><circle r="15" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/><path d="M-6 -1h12v9h-12zM-4 -1v-4a4 4 0 0 1 8 0v4" fill="none" stroke="var(--line)" stroke-width="2.2"/></g>`:''}</g>`;
+  out+=animals(pg.z.deco,TOPZ,H-BOTZ,W,pg.idx);
+  for(let i=pg.from;i<=pg.to;i++){const p=P(i),isDone=i<U,isNext=i===U,open=i<=U;
     out+=`<g class="node" id="n${i}" ${open?`data-l="${i}" role="button" tabindex="0" aria-label="${t('lvlAria',{n:i,s:isDone?(pr.stars[i]||0):undefined})}" style="cursor:pointer;`:'style="'}transform-box:fill-box;transform-origin:center">`;
     if(i===at)out+=`<circle cx="${p.x}" cy="${p.y}" r="31" fill="none" stroke="var(--sun)" stroke-width="5"/>`;
     out+=`<circle cx="${p.x}" cy="${p.y+4}" r="24" fill="var(--line)"/><circle cx="${p.x}" cy="${p.y}" r="24" fill="${isDone?'var(--teal)':isNext?'var(--coral)':'var(--panel)'}" stroke="var(--line)" stroke-width="3"/>`;
@@ -1034,42 +1074,84 @@ function showMap({at,from=at,unlockedNow=false}){
     <path d="M-14 -4q3-12 14-12 11 0 14 12q-7-6-14-4-7-2-14 4z" fill="#4A3226" stroke="var(--line)" stroke-width="2"/>
     <circle cx="-5" cy="1" r="2" fill="var(--line)"/><circle cx="5" cy="1" r="2" fill="var(--line)"/><path d="M-6 7q6 6 12 0" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
     <rect x="-7" y="15" width="14" height="16" rx="6" fill="var(--coral)" stroke="var(--line)" stroke-width="2"/></g></g>`;
-  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=out;
-  const pep=$('#mpepe'),place=(x,y,hop=0)=>pep.setAttribute('transform',`translate(${x} ${y-hop})`);
-  const p0=P(from);place(p0.x,p0.y);
-  if(!sc.dataset.keep){sc.style.scrollBehavior='auto';sc.scrollTop=p0.y-sc.clientHeight*.6;sc.style.scrollBehavior=''}
-  sc.dataset.keep='';
-  // encabezado
+  svg.setAttribute('viewBox',`0 0 ${W} ${H}`);svg.style.height=H+'px';svg.innerHTML=out;sc.style.overflowY=H>sc.clientHeight+2?'auto':'hidden';
+  const pep=$('#mpepe'),place=(x,y,{hop=0,s=1,r=0,o=1}={})=>{pep.setAttribute('transform',`translate(${x} ${y-hop}) rotate(${r}) scale(${s})`);pep.style.opacity=o};
+  const follow=y=>{if(H>sc.clientHeight+2)sc.scrollTop=y-sc.clientHeight*.55};
+  return{pg,W,H,P,gT,gB,pts,slope,place,follow,locked,kTop,kBot};
+}
+function mapHead(at,pr,U){
   const z=zoneOf(at),st=pr.stars[at]||0,best=pr.pts[at];
   $('#mTitle').textContent=t('level',{n:at});
   $('#mSub').textContent=`${timeOf(at)} s · ${TIERS[tierOf(at)].n} · `+(at<U?`${'★'.repeat(st)}${'☆'.repeat(3-st)} · ${t('mapBest',{b:best||0})}`:t('mapTotal',{n:Progress.starCount(pr)}));
   $('#mZone').textContent=z.name;
   $('#mGo').textContent=at<U?t('replayLvl',{n:at}):t('playLvl',{n:at});
   $('#mGo').onclick=()=>{sfx.click();mode=MODES.solo;mode.start(at);screen('game');nextRound()};
-  $('#mBack').onclick=()=>{sfx.click();showHome()};
-  svg.onclick=e=>{const g=e.target.closest('[data-l]');if(!g)return;const l=+g.dataset.l;if(l===at)return;sfx.click();sc.dataset.keep='1';showMap({at:l,from:at})};
-  svg.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target.dataset&&e.target.dataset.l){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
-  $('#map').querySelector('.zbanner')?.remove();
-  const arrive=()=>{
-    const n=$('#n'+at);if(n){n.classList.remove('pop');void n.getBoundingClientRect();n.classList.add('pop')}
-    if(at>from&&zoneOf(from)!==z){sfx.win();const b=document.createElement('div');b.className='box zbanner';
-      b.innerHTML=`<b>${esc(t('reached',{art:z.art}))}</b><span>${esc(z.msg)}</span>`;$('#map').appendChild(b);setTimeout(()=>b.remove(),3200)}
-    else if(unlockedNow)play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);
-  };
-  const walk=$('#mwalk'),grow=$('#mnew');
-  if(grow){const L=grow.getTotalLength();grow.style.strokeDasharray=`${L} ${L}`;grow.style.strokeDashoffset=reduced()?0:L}
-  if(!walk||reduced()){const q=P(at);place(q.x,q.y);if(grow)grow.style.strokeDashoffset=0;return arrive()}
-  const L=walk.getTotalLength(),fwd=at>from,steps=Math.abs(at-from),gl=grow?grow.getTotalLength():0;
-  const dur=Math.min(2600,900+380*steps),t0=performance.now()+300;
-  (function f(now){
-    if(my!==mapAnim)return;
-    const t=Math.max(0,Math.min(1,(now-t0)/dur)),e=t<.5?2*t*t:1-(-2*t+2)**2/2,pos=fwd?e:1-e,pt=walk.getPointAtLength(L*pos);
-    if(grow)grow.style.strokeDashoffset=gl*(1-e);
-    place(pt.x,pt.y,Math.abs(Math.sin(e*Math.PI*(3*steps+1)))*10);
-    sc.scrollTop=pt.y-sc.clientHeight*.55;
-    if(t<1)requestAnimationFrame(f);else arrive();
-  })(performance.now());
 }
+function mapToast(html){$('#map').querySelector('.zbanner')?.remove();const b=document.createElement('div');b.className='box zbanner';b.innerHTML=html;$('#map').appendChild(b);setTimeout(()=>b.remove(),3200)}
+function showMap(o){closeModal();screen('map');mapRun(o,++mapAnim)}
+async function mapRun({at,from=at,unlockedNow=false,dir=0},my){
+  const pr=Progress.get(),U=pr.unlocked,alive=()=>my===mapAnim;at=Math.max(1,Math.min(at,U));from=Math.max(1,Math.min(from,U));
+  lastMap={at};$('#map').querySelector('.zbanner')?.remove();mapHead(at,pr,U);
+  const pa=pageIdxOf(at),pf=pageIdxOf(from),R0=reduced(),doneTo=unlockedNow?U-1:U,svg=$('#msvg');
+  const tw=(d,f)=>new Promise(r=>{const t0=performance.now();(function s(n){if(!alive())return r(false);const k=Math.min(1,(n-t0)/d);f(k);k<1?requestAnimationFrame(s):r(true)})(t0)});
+  const eio=k=>k<.5?2*k*k:1-(-2*k+2)**2/2,ein=k=>k*k*k,eout=k=>1-(1-k)**3;
+  const walkPath=(c,el,{grow=null,steps=1,rev=false}={})=>{const L=el.getTotalLength(),gl=grow?grow.getTotalLength():0,dur=Math.min(2600,900+380*steps);
+    return tw(dur,k=>{const e=eio(k),p=el.getPointAtLength(L*(rev?1-e:e));if(grow)grow.style.strokeDashoffset=gl*(1-e);c.place(p.x,p.y,{hop:Math.abs(Math.sin(e*Math.PI*(3*steps+1)))*10});c.follow(p.y)})};
+  const line=(c,a,b,d)=>tw(d,k=>c.place(a.x+(b.x-a.x)*k,a.y+(b.y-a.y)*k,{hop:Math.abs(Math.sin(k*Math.PI*4))*8}));
+  const prepGrow=()=>{const g=$('#mnew');if(g){const L=g.getTotalLength();g.style.strokeDasharray=`${L} ${L}`;g.style.strokeDashoffset=R0?0:L}return g};
+  const slide=async(d,inn)=>{if(R0||!d)return;const a=svg.animate(inn?[{transform:`translateY(${-d*30}%)`,opacity:0},{transform:'none',opacity:1}]:[{transform:'none',opacity:1},{transform:`translateY(${d*30}%)`,opacity:0}],{duration:inn?340:260,easing:inn?'ease-out':'ease-in',fill:'forwards'});await a.finished.catch(()=>{});if(inn)a.cancel()};
+  const pop=()=>{const n=$('#n'+at);if(n){n.classList.remove('pop');void n.getBoundingClientRect();n.classList.add('pop')}};
+  let c;
+  if(unlockedNow&&pf+1===pa&&at===pageInfo(pa).from&&!R0){
+    // 1) en la página vieja, Pepe camina hasta la unión de arriba y la cruza
+    const old=pageInfo(pf);mapHead(from,pr,U);c=drawPage(old,{at:from,U,pr,doneTo,grow:old.to-old.from+1,walk:[[old.to-old.from+1,old.to-old.from+2]]});
+    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);if(!await walkPath(c,$('#mwalk'),{grow:g}))return;
+    const k=c.kTop,G=c.gT;
+    if(k==='bridge'){if(!await line(c,G,{x:G.x,y:-40},700))return}
+    else if(k==='tunnel'){play(...[.5,,120,.05,.2,.3,1,2,-2]);if(!await tw(520,e=>c.place(G.x,G.y-8*e,{s:1-.6*e,o:1-e})))return}
+    else if(k==='cable'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));play(...[.5,,500,.01,.03,.05,1]);const m=$('#lkTopMove'),dx=c.W*1.15,dy=dx*c.slope;if(!await tw(1500,e=>m.setAttribute('transform',`translate(${dx*ein(e)} ${dy*ein(e)})`)))return}
+    else if(k==='rocket'){await tw(250,e=>c.place(G.x,G.y,{o:1-e}));const m=$('#lkTopMove');$('#lkTopFlame').style.display='';play(...[1.2,,60,.2,.8,.6,4,.6,,,,,,.5,,.3]);
+      if(!await tw(520,e=>m.setAttribute('transform',`translate(${Math.sin(e*70)*1.6} 0)`)))return;if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${-(c.H+140)*ein(e)})`)))return}
+    else{play(...[.6,,300,.05,.4,.4,,1.5,9]);if(!await tw(720,e=>c.place(G.x,G.y,{s:1-e,r:e*540,o:1-e*.5})))return}
+    // 2) cambio de página
+    await slide(1,false);if(!alive())return;
+    const nw=pageInfo(pa);c=drawPage(nw,{at,U,pr,doneTo,grow:0,walk:[[0,1]]});mapHead(at,pr,U);const g2=prepGrow(),B=c.gB;c.place(B.x,B.y,{o:0});
+    // la cabina o el cohete arrancan fuera de su lugar, así la página entra sin saltos
+    if(k==='cable'){const dx=-c.W*1.15;$('#lkBotMove').setAttribute('transform',`translate(${dx} ${dx*c.slope})`)}
+    if(k==='rocket')$('#lkBotMove').setAttribute('transform','translate(0 280)');
+    await slide(1,true);if(!alive())return;
+    // 3) Pepe llega por la unión de abajo y camina hasta el nivel nuevo
+    if(k==='bridge'){if(!await line(c,{x:B.x,y:c.H+40},B,700))return}
+    else if(k==='tunnel'){if(!await tw(520,e=>c.place(B.x,B.y+8*(1-e),{s:.4+.6*e,o:e})))return}
+    else if(k==='cable'){const m=$('#lkBotMove'),dx=-c.W*1.15,dy=dx*c.slope;if(!await tw(1500,e=>{const q=1-eout(e);m.setAttribute('transform',`translate(${dx*q} ${dy*q})`)}))return;await tw(250,e=>c.place(B.x,B.y,{o:e}))}
+    else if(k==='rocket'){const m=$('#lkBotMove'),f=$('#lkBotFlame');f.style.display='';if(!await tw(1300,e=>m.setAttribute('transform',`translate(0 ${280*(1-eout(e))})`)))return;f.style.display='none';await tw(320,e=>c.place(B.x,B.y,{o:e,hop:Math.sin(e*Math.PI)*14}))}
+    else{if(!await tw(720,e=>c.place(B.x,B.y,{s:e,r:(1-e)*540,o:e})))return}
+    if(!await walkPath(c,$('#mwalk'),{grow:g2}))return;
+    pop();sfx.win();if(nw.z!==old.z)mapToast(`<b>${esc(t('reached',{art:nw.z.art}))}</b><span>${esc(nw.z.msg)}</span>`);
+    return;
+  }
+  if(pf===pa&&at!==from&&!R0){   // caminar dentro de la misma página
+    const pg=pageInfo(pa),a=Math.min(at,from)-pg.from+1,b=Math.max(at,from)-pg.from+1,steps=b-a;
+    c=drawPage(pg,{at,U,pr,doneTo,grow:unlockedNow?U-pg.from:-1,walk:Array.from({length:steps},(_,j)=>[a+j,a+j+1])});
+    const g=prepGrow();c.place(c.P(from).x,c.P(from).y);
+    if(!await walkPath(c,$('#mwalk'),{grow:g,steps,rev:at<from}))return;
+    pop();if(unlockedNow)play(...[,,880,.01,.05,.15,1,1.5,,,200,.05]);return;
+  }
+  await slide(dir,false);if(!alive())return;
+  c=drawPage(pageInfo(pa),{at,U,pr,doneTo:U});const p=c.P(at);c.place(p.x,p.y);c.follow(p.y);
+  await slide(dir,true);pop();
+}
+$('#mBack').onclick=()=>{sfx.click();showHome()};
+$('#msvg').onclick=e=>{
+  if(!lastMap)return;const cur=lastMap.at,U=Progress.get().unlocked,pg=pageInfo(pageIdxOf(cur));
+  const n=e.target.closest('[data-l]');if(n){const l=+n.dataset.l;if(l===cur)return;sfx.click();return showMap({at:l,from:cur})}
+  const go=e.target.closest('[data-go]');if(!go)return;
+  if(go.dataset.go==='up'){
+    if(U<=pg.to){sfx.miss(1);return mapToast(`<b>${esc(t('linkLocked',{n:pg.to}))}</b>`)}
+    const nx=pageInfo(pg.idx+1);sfx.click();showMap({at:U<=nx.to?U:nx.from,dir:1});
+  }else if(pg.idx>0){sfx.click();showMap({at:pageInfo(pg.idx-1).to,dir:-1})}
+};
+$('#msvg').onkeydown=e=>{const d=e.target.dataset||{};if((e.key==='Enter'||e.key===' ')&&(d.l||d.go)){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}};
 let rzT;window.addEventListener('resize',()=>{clearTimeout(rzT);rzT=setTimeout(()=>{if($('#map').style.display==='flex'&&lastMap)showMap({at:lastMap.at})},200)});
 
 /* ---------- Duelo: jugador contra jugador (mismo teléfono) ----------
