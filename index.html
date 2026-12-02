@@ -435,13 +435,22 @@ const t=I18N.t, LANG=I18N.lang;
 /* CrazyGames SDK v3 (https://docs.crazygames.com/sdk/intro/): avisa cuándo hay partida en curso y respeta el silencio
    que pida la plataforma. Solo se carga si el juego corre dentro de un marco o en un dominio de CrazyGames;
    fuera de ahí sus funciones dan error, así que en GitHub Pages ni se descarga. */
-const CG={sdk:null,playing:false,
+const CG={sdk:null,playing:false,user:null,readyCbs:[],
   init(){let framed=true;try{framed=window.self!==window.top}catch(e){}
     if(!framed&&!/crazygames/i.test(location.hostname))return;
     const sc=document.createElement('script');sc.src='https://sdk.crazygames.com/crazygames-sdk-v3.js';
-    sc.onload=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment==='disabled')return;CG.sdk=S;CG.mute();S.game.addSettingsChangeListener(()=>CG.mute())}catch(e){}};
+    sc.onload=async()=>{try{const S=window.CrazyGames.SDK;await S.init();if(S.environment==='disabled')return;CG.sdk=S;CG.mute();S.game.addSettingsChangeListener(()=>CG.mute());
+      try{const u=await S.user.getUser();if(u&&u.username)CG.user=String(u.username).slice(0,14)}catch(e){}   // nombre de CrazyGames para el duelo
+      CG.readyCbs.splice(0).forEach(f=>{try{f(S)}catch(e){}})}catch(e){}};
     document.head.appendChild(sc)},
   call(fn){try{if(CG.sdk)CG.sdk.game[fn]()}catch(e){}},
+  whenReady(f){if(CG.sdk)f(CG.sdk);else CG.readyCbs.push(f)},
+  g(fn,...a){try{const G=CG.sdk&&CG.sdk.game;return G&&typeof G[fn]==='function'?G[fn](...a):undefined}catch(e){}},
+  // salas del duelo online: se informan a CrazyGames para que funcionen sus botones de Invitar y Unirse
+  roomOpen(code){if(!CG.sdk)return;if(CG.sdk.game.updateRoom){CG.g('updateRoom',{roomId:'salvapepe-'+code});CG.g('updateRoom',{isJoinable:true,inviteParams:{room:code}})}else CG.g('showInviteButton',{room:code})},
+  roomFull(code){if(!CG.sdk)return;if(CG.sdk.game.updateRoom)CG.g('updateRoom',{roomId:'salvapepe-'+code,isJoinable:false});else CG.g('hideInviteButton')},
+  roomLeft(){if(!CG.sdk)return;if(CG.sdk.game.leftRoom)CG.g('leftRoom');else CG.g('hideInviteButton')},
+  inviteLink(code){return Promise.resolve(CG.g('inviteLink',{room:code})).then(l=>l?String(l):null).catch(()=>null)},
   start(){if(!CG.playing){CG.playing=true;CG.call('gameplayStart')}},
   stop(){if(CG.playing){CG.playing=false;CG.call('gameplayStop')}},
   happy(){CG.call('happytime')},
@@ -1538,7 +1547,8 @@ const Duel={
     <div class="box" style="padding:18px"><p style="margin-top:0">${msg}</p><p class="note">${t('netNote')}</p></div>
     <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dloc2">${t('playHere')}</button></div>`);
     $('#dback').onclick=()=>{sfx.click();this.menu()};$('#dloc2').onclick=()=>{sfx.click();this.setup()}},
-  nameField(){return`<label for="dmyname">${t('yourName')}</label><input type="text" id="dmyname" maxlength="14" value="${esc(store.get('myName',''))}" placeholder="${esc(t('namePh'))}" autocomplete="off">
+  defaultName(){return CG.user||store.get('myName','')||t('defName')},
+  nameField(){return`<label for="dmyname">${t('yourName')}</label><input type="text" id="dmyname" maxlength="14" value="${esc(CG.user||store.get('myName',''))}" ${CG.user?'readonly':''} placeholder="${esc(t('namePh'))}" autocomplete="off">
     <small>${t('onlineSav',{c:this.coin,n:esc(t('coins',{n:store.get('onlineSavings',0)}))})}</small>`},
   myName(){const n=($('#dmyname').value.trim()||t('defName')).slice(0,14);store.set('myName',n);return n},
   hostSetup(){
@@ -1549,9 +1559,18 @@ const Duel={
       <div class="mfoot"><button class="btn alt" id="dback">${t('back')}</button><button class="btn teal" id="dgo">${t('createRoom')}</button></div>`);
     this.bindRounds(r=>R_=r);$('#dback').onclick=()=>{sfx.click();this.menu()};
     $('#dgo').onclick=async()=>{sfx.click();const name=this.myName();store.set('duelRounds',R_);$('#dgo').disabled=true;$('#dgo').textContent=t('creating');
-      if(!await this.loadPeer())return this.netError(t('errModule'));
-      this.openHost(name,R_,0)};
+      this.host(name,R_)};
   },
+  async host(name,rounds){if(!await this.loadPeer())return this.netError(t('errModule'));this.openHost(name,rounds,0)},
+  // CrazyGames abrió el juego desde su sección multijugador: se crea una sala al instante
+  instantHost(){this.close(true);closeModal();stop();mode=null;
+    this.view(`<div class="box dhead"><div><h2>${t('hostSetT')}</h2><small>${t('creating')}</small></div><span class="zone-tag">Online</span></div>`);
+    this.host(this.defaultName(),store.get('duelRounds',2))},
+  // llegó una invitación (link o botón de CrazyGames): se entra directo a la sala, sin pantallas previas
+  autoJoin(code){if(this.net&&this.net.code===code)return;this.restoreOnline();this.close(true);closeModal();stop();mode=null;
+    this.view(`<div class="box dhead"><div><h2>${t('joinSetT')}</h2><small>${t('connecting')}</small></div><span class="zone-tag">Online</span></div>
+      <div class="box" style="padding:22px;text-align:center"><p class="disp" style="font-size:clamp(44px,14vw,64px);letter-spacing:.12em;margin:0">${esc(code)}</p></div>`);
+    this.join(code,this.defaultName())},
   openHost(name,rounds,tries){
     const code=Array.from({length:4},()=>this.CODE_CHARS[Math.floor(Math.random()*this.CODE_CHARS.length)]).join('');
     let peer;try{peer=new Peer('salvapepe-'+code,this.peerOpts())}catch(e){return this.netError(t('errBrowser'))}
@@ -1569,10 +1588,13 @@ const Duel={
     this.view(`<div class="box dhead"><div><h2>${t('roomT')}</h2><small>${t('waitRival')}</small></div><span class="zone-tag">Online</span></div>
       <div class="box" style="padding:20px;text-align:center"><p style="margin:0">${t('giveCode')}</p>
         <p class="disp" style="font-size:clamp(56px,18vw,84px);letter-spacing:.12em;margin:8px 0">${n.code}</p>
-        <button class="btn" id="dcopy" style="background:var(--sun);color:#1D2A3A">${t('copyCode')}</button>
+        <div style="display:grid;gap:10px">${CG.sdk?`<button class="btn teal" id="dlink">${t('copyInvite')}</button>`:''}<button class="btn" id="dcopy" style="background:var(--sun);color:#1D2A3A">${t('copyCode')}</button></div>
         <p class="note">${t('howJoin')}</p></div>
       <button class="btn alt" id="dcancel">${t('cancel')}</button>`);
     $('#dcopy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(n.code);b.textContent=t('copied')}catch(err){}};
+    CG.roomOpen(n.code);   // en CrazyGames: la sala queda visible para invitar y unirse
+    if($('#dlink'))$('#dlink').onclick=async e=>{const b=e.currentTarget,l=await CG.inviteLink(n.code);if(!l)return;try{await navigator.clipboard.writeText(l);b.textContent=t('copied')}
+      catch(err){b.outerHTML=`<textarea readonly rows="2" style="width:100%;font:inherit;border:2px solid var(--line);border-radius:4px;padding:8px">${esc(l)}</textarea>`}};
     $('#dcancel').onclick=()=>{sfx.click();this.close(true);this.menu()};
   },
   joinSetup(){
@@ -1583,15 +1605,18 @@ const Duel={
     $('#dback').onclick=()=>{sfx.click();this.menu()};
     $('#dgo').onclick=async()=>{const code=$('#dcode').value.trim().toUpperCase().replace(/[^A-Z]/g,'');
       if(code.length!==4){$('#dcode').focus();return}sfx.click();const name=this.myName();$('#dgo').disabled=true;$('#dgo').textContent=t('connecting');
+      this.join(code,name)};
+  },
+  // conectarse a la sala de otro teléfono (desde la pantalla Unirme o desde una invitación)
+  async join(code,name){
       if(!await this.loadPeer())return this.netError(t('errModule'));
       let peer;try{peer=new Peer(this.peerOpts())}catch(e){return this.netError(t('errBrowser'))}
       this.net={host:false,peer,conn:null,code,name,send:m=>{const c=this.net&&this.net.conn;if(c&&c.open)try{c.send(m)}catch(e){}}};
       const to=setTimeout(()=>{if(this.net&&!this.st)this.netError(t('errNotFound',{code:esc(code)}))},12000);
       peer.on('error',e=>{clearTimeout(to);if(!this.st)this.netError(e.type==='peer-unavailable'?t('errNoRoom',{code:esc(code)}):t('errConn',{e:esc(e.type||'error')}));else this.lost()});
       peer.on('open',()=>{const conn=peer.connect('salvapepe-'+code,{reliable:true});this.net.conn=conn;
-        conn.on('open',()=>{this.beat(conn);const sv=store.get('onlineSavings',0);store.set('onlineSavings',0);this.inPlay=sv;conn.send({t:'hello',name,savings:sv})});
+        conn.on('open',()=>{this.beat(conn);CG.roomFull(code);const sv=store.get('onlineSavings',0);store.set('onlineSavings',0);this.inPlay=sv;conn.send({t:'hello',name,savings:sv})});
         conn.on('data',m=>{clearTimeout(to);this.onMsg(m)});conn.on('close',()=>this.lost())});
-    };
   },
   beat(conn){   // latido: detecta si el otro teléfono se fue
     const n=this.net;if(!n)return;n.seen=Date.now();clearInterval(n.hb);
@@ -1601,7 +1626,7 @@ const Duel={
     if(this.net)this.net.seen=Date.now();
     if(!m||typeof m!=='object'||m.t==='ping')return;
     if(this.net.host){
-      if(m.t==='hello'&&!this.st){
+      if(m.t==='hello'&&!this.st){CG.roomFull(this.net.code);   // ya son dos: la sala deja de aceptar gente
         const mySv=store.get('onlineSavings',0);store.set('onlineSavings',0);this.inPlay=mySv;
         const gsv=Math.max(0,Math.min(999,m.savings|0)),gname=String(m.name||t('rival')).slice(0,14)||t('rival');
         this.me=0;this.settled=false;this.st=this.newState([this.mk(this.net.name,mySv),this.mk(gname===this.net.name?gname+' 2':gname,gsv)],this.net.rounds);
@@ -1641,7 +1666,7 @@ const Duel={
     stop();closeModal();this.view(`<div class="box dhead"><div><h2>${t('lostT')}</h2><small>${t('online')}</small></div></div>
       <div class="box" style="padding:18px"><p style="margin:0">${t('lostB')}</p></div>
       <button class="btn teal" id="dhome">${t('menu')}</button>`);$('#dhome').onclick=()=>{sfx.click();showHome()}},
-  close(reset){clearInterval(this.progT);const n=this.net;this.net=null;if(n){clearInterval(n.hb);try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
+  close(reset){clearInterval(this.progT);const n=this.net;this.net=null;if(n){CG.roomLeft();clearInterval(n.hb);try{n.conn&&n.conn.close()}catch(e){}try{n.peer&&n.peer.destroy()}catch(e){}}
     this.hold=false;if(reset){this.me=null;this.st=null;this.playing=0;this.spec=null}}
 };
 MODES.duel={
@@ -1661,6 +1686,11 @@ MODES.duel={
   onLose(why){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:false,err:R.err,why,turn:Duel.st.turn});return this.card(false,why)}
 };
 $('#m-duel').onclick=()=>{sfx.click();mode=null;Duel.menu()};
+/* CrazyGames: si el juego se abrió con un link de invitación, se entra directo a esa sala; si se abrió desde su sección
+   multijugador (isInstantMultiplayer), se crea una sala al instante. Una invitación aceptada con el juego abierto también lleva a la sala. */
+CG.whenReady(S=>{const G=S.game,ok=c=>/^[A-Z]{4}$/.test(c),code=String((G.getInviteParam&&G.getInviteParam('room'))||'').toUpperCase();
+  if(ok(code))Duel.autoJoin(code);else if(G.isInstantMultiplayer)Duel.instantHost();
+  if(G.addJoinRoomListener)G.addJoinRoomListener(p=>{const c=String((p&&p.room)||'').toUpperCase();if(ok(c))Duel.autoJoin(c)})});
 
 /* ---------- App instalable (solo cuando está publicada en un hosting propio, p. ej. GitHub Pages) ---------- */
 let deferredInstall=null;

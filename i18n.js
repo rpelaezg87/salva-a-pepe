@@ -110,7 +110,7 @@ D.en={
   hostSetT:'Create online room',hostSetS:'Your rival joins with a code',createRoom:'Create room',creating:'Creating…',
   errModule:'Couldn’t load the online module.',errBrowser:'Your browser doesn’t allow online connections.',
   errServer:'The room server didn’t respond.',errOpen:'Couldn’t open the room ({e}).',
-  roomT:'Room created',waitRival:'Waiting for your rival…',giveCode:'Give this code to your rival:',copyCode:'Copy code',
+  roomT:'Room created',waitRival:'Waiting for your rival…',giveCode:'Give this code to your rival:',copyCode:'Copy code',copyInvite:'Copy invite link',
   howJoin:'Your rival opens the game, picks “Player vs player” → “Online: join” and types the code.',cancel:'Cancel',
   joinSetT:'Join a room',joinSetS:'Ask your rival for the code',roomCode:'Room code',connecting:'Connecting…',
   errNotFound:'Couldn’t find room {code}. Check the code and that your rival has the room open.',
@@ -213,7 +213,7 @@ D.es={
   hostSetT:'Crear sala online',hostSetS:'Tu rival se une con un código',createRoom:'Crear sala',creating:'Creando…',
   errModule:'No se pudo cargar el módulo online.',errBrowser:'Tu navegador no permite conexiones online.',
   errServer:'El servidor de salas no respondió.',errOpen:'No se pudo abrir la sala ({e}).',
-  roomT:'Sala creada',waitRival:'Esperando a tu rival…',giveCode:'Pasale este código a tu rival:',copyCode:'Copiar código',
+  roomT:'Sala creada',waitRival:'Esperando a tu rival…',giveCode:'Pasale este código a tu rival:',copyCode:'Copiar código',copyInvite:'Copiar link de invitación',
   howJoin:'Tu rival abre el juego, elige “Jugador vs jugador” → “Online: unirme” y escribe el código.',cancel:'Cancelar',
   joinSetT:'Unirme a una sala',joinSetS:'Pedile el código a tu rival',roomCode:'Código de la sala',connecting:'Conectando…',
   errNotFound:'No encontré la sala {code}. Revisá el código y que tu rival tenga la sala abierta.',
@@ -262,7 +262,7 @@ D.es_tu={
   errModule:'No se pudo cargar el módulo en línea.',errBrowser:'Tu navegador no permite conexiones en línea.',
   giveCode:'Pásale este código a tu rival:',
   howJoin:'Tu rival abre el juego, elige “Jugador vs jugador” → “En línea: unirme” y escribe el código.',
-  joinSetS:'Pídele el código a tu rival',
+  joinSetS:'Pídele el código a tu rival',copyInvite:'Copiar enlace de invitación',
   errNotFound:'No encontré la sala {code}. Revisa el código y que tu rival tenga la sala abierta.',
   errNoRoom:'No existe la sala {code}. Revisa el código.'
 };
