@@ -1163,9 +1163,10 @@ function linkArt(kind,side,cx,gy,W,slope){
 let mapAnim=0,lastMap=null;
 function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null,lockAt=0}){
   const sc=$('#mscroll'),svg=$('#msvg'),W=Math.max(280,sc.clientWidth),n=pg.to-pg.from+1;
-  const minStep=innerWidth>innerHeight*1.25?68:50;   // en horizontal hay poca altura: se separan más los niveles y el mapa se desliza
+  const minStep=innerWidth>innerHeight*1.25?68:56;   // en horizontal hay poca altura: se separan más los niveles y el mapa se desliza
   const H=Math.max(sc.clientHeight,TOPZ+BOTZ+n*minStep),step=(H-TOPZ-BOTZ)/n,amp=Math.min(W*.27,130),cx=W/2,slope=-90/(W+20);
-  const P=i=>({x:cx+Math.sin((i-1)*1.05)*amp,y:H-BOTZ-(i-pg.from+.5)*step});
+  // zigzag regular (centro, derecha, centro, izquierda): dos niveles seguidos nunca quedan del mismo lado
+  const P=i=>({x:cx+Math.round(Math.sin((i-1)*Math.PI/2))*amp*.9,y:H-BOTZ-(i-pg.from+.5)*step});
   const gT={x:cx,y:62},gB={x:cx,y:H-46},pts=[gB];for(let i=pg.from;i<=pg.to;i++)pts.push(P(i));pts.push(gT);
   const cv=(a,b)=>{const k=(a.y-b.y)/2;return`M${a.x} ${a.y}C${a.x} ${a.y-k} ${b.x} ${b.y+k} ${b.x} ${b.y}`};
   const reached=j=>j<=n?pg.from+j-1<=doneTo:doneTo>pg.to;   // ¿Pepe ya llegó al punto j del camino?
