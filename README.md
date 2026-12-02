@@ -2,6 +2,11 @@
 
 Juego del ahorcado para el celular. Se instala como app desde el navegador, funciona **sin conexión** y no necesita cuentas ni servidores.
 
+## Novedades de la versión 3
+- **Primera partida guiada**: la primera vez que tocás **1 jugador** vas directo al nivel 1, sin pasar por el mapa. Pepe te dice en su globo que toques o escribas letras, y el teclado late suavemente hasta que elegís la primera.
+- **Menú más simple**: quedan los tres modos que se pueden jugar: 1 jugador, desafío del día y jugador vs jugador.
+- **Listo para CrazyGames**: si jugás en CrazyGames, el juego respeta el botón de silencio de la plataforma (apaga efectos y música). Afuera de CrazyGames, como en GitHub Pages, funciona igual que siempre y no descarga nada extra.
+
 ## Qué trae
 
 - **Idiomas**: arranca en **inglés**. Con el botón de idioma, arriba a la derecha del menú, se cambia al **español** de Uruguay, Argentina, México, España, Venezuela, Cuba o Latinoamérica (neutro). Cada versión tiene sus propias palabras, pistas y cuentos, con el vocabulario y el trato (vos o tú) de cada lugar. El progreso, las estrellas y las monedas se mantienen al cambiar de idioma.
@@ -20,7 +25,10 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
   - **Online**: uno toca "Online: crear sala" y le pasa el código de 4 letras al otro, que entra con "Online: unirme". Cada uno juega en su teléfono. Mientras uno adivina, el otro lo mira en vivo. Cada teléfono guarda sus propios ahorros.
 - **Desafío del día**: la misma palabra para todos, cambia a medianoche. Tiene un botón para copiar el resultado y compartirlo.
 - **Pepe dibujado a lápiz**: cada error dibuja una parte del cuerpo, con raspado de lápiz, y Pepe cambia de cara a medida que se complica.
-- **Mapa de niveles**: después de cada victoria, Pepe camina por el mapa hasta el nivel siguiente. Hay cinco zonas: Pradera, Bosque, Montañas, Volcán y Espacio.
+- **Mapa por zonas**: cada zona es una página (Pradera, Bosque, Montañas, Volcán y Espacio; el Espacio, de a 8 niveles). Para pasar de una zona a otra, Pepe cruza una unión: un puente, un túnel, un teleférico, un cohete o un portal. Se anima al subir y al bajar, y la de arriba queda con candado hasta que llegás.
+  - Al ganar un nivel aparecen tus estrellas, el candado del nivel siguiente se abre con destellos y Pepe camina dejando huellas.
+  - Cada zona tiene su clima y sus animales: viento, conejo y mariposa en la Pradera; lluvia y pájaros en el Bosque; nieve y un águila en las Montañas; brasas, humo y una lagartija en el Volcán; estrellas fugaces y un perrito astronauta en el Espacio.
+  - En la casa de Pepe, al comienzo del mapa, flamea la bandera del idioma que elegiste (blanca si es Latinoamérica neutro).
 - **Música original**: el mapa tiene su tema, y cada zona tiene uno propio mientras jugás:
   - Pradera: marimba y ukelele.
   - Bosque: flauta y pizzicato.
@@ -46,4 +54,5 @@ El progreso queda guardado en el navegador o en la app instalada de cada teléfo
 - **Interface Sounds** de Kenney (www.kenney.nl) — CC0 (dominio público). Incluye `sounds/error_*.mp3`, `sounds/scratch_*.mp3` y `sounds/drop.mp3`, convertidos a MP3. Ver `sounds/LICENSE-kenney.txt`.
 - `sounds/pepe_final.mp3` (trombón triste) `sounds/map_theme.mp3` (música del mapa) y `sounds/zone_*.mp3` (música de cada zona): compuestos y sintetizados especialmente para este juego, liberados como CC0.
 - **PeerJS** v1.5.5 — licencia MIT — https://github.com/peers/peerjs (archivo `vendor/peerjs.min.js`).
-- Tipografías **Baloo 2** y **Nunito** desde Google Fonts (SIL Open Font License).
+- Tipografías **Londrina Solid** y **Nunito** desde Google Fonts (SIL Open Font License).
+- **CrazyGames SDK** v3 — se carga desde los servidores de CrazyGames solo cuando el juego corre en su plataforma; no está incluido en este repositorio.
