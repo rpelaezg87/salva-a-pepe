@@ -742,7 +742,7 @@ async function end(win,why){
     for(let i=r.err+1;i<=6;i++)drawPart(i,.4);await drawQ;if(gen!==drawGen)return;
     setMood(3);$('#pepe').classList.remove('sway');
   }
-  setTimeout(()=>{if(gen!==drawGen)return;win?showStory(r.w,()=>showResult(card,r.w,win)):showResult(card,r.w,win)},win?700:600);
+  setTimeout(()=>{if(gen!==drawGen)return;win?showStory(r.w,()=>showResult(card,r.w,win),r.st):showResult(card,r.w,win)},win?700:600);
 }
 function showResult(c,word,win){
   const acts=c.acts.map(([t,cls],i)=>`<button class="btn ${cls}" data-a="${i}">${esc(t)}</button>`).join('');
@@ -770,8 +770,9 @@ const storiesP=fetch(`data/stories.${LANG.id}.json`).then(r=>r.ok?r.json():{}).c
 const plain=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u0302\u0304-\u036f]/g,'');
 $('#storyToggle').checked=storyOn;
 $('#storyToggle').onchange=e=>{storyOn=e.target.checked;store.set('stories',storyOn)};
-async function showStory(word,next){
-  const all=await storiesP,st=all[word];
+// story: el cuento que viene con la palabra (en el duelo online, el del idioma de quien la eligió)
+async function showStory(word,next,story){
+  const st=Array.isArray(story)&&story.length===2?story.map(String):(await storiesP)[word];
   if(!storyOn||!st)return next();
   const k=plain(word),stem=k.length>4?k.slice(0,-1):k;
   $('#card').innerHTML=`<p class="story-k">${esc(t('storyK'))}</p><p class="reveal">${esc(word)}</p>
@@ -965,6 +966,7 @@ const Duel={
       if(!b||(!broke&&c.coins<b.cost)||(broke&&i!==0))return;
       D.phase='picking';if(!broke)c.coins-=b.cost;D.bag=i;
       const bank=await bankP,all=bank[b.tier],pool=all.filter(x=>!D.used.includes(x.w)),w={...rnd(pool.length?pool:all)};
+      const sts=await storiesP;if(sts[w.w])w.st=sts[w.w];   // el cuento viaja con la palabra: así lo ven los dos teléfonos
       D.used.push(w.w);D.word=w;D.phase='time';
     }else if(type==='time'){
       if(D.phase!=='time'||!actor(D.g))return;const g=D.p[D.g];
@@ -1056,6 +1058,10 @@ const Duel={
   },
   paintSpec(){const s=this.spec;if(!$('#spMask'))return;$('#spMask').textContent=s.mask.split('').join(' ');$('#spErr').textContent=s.err;$('#spLeft').textContent=s.left;$('#spMiss').textContent=s.miss||'—'},
   spectResult(){const D=this.st,g=this.g(),c=this.c(),L=D.last,turn=D.turn;
+    // si el rival adivinó, quien mira también ve el cuento (una sola vez por turno)
+    const key=turn+':'+(D.word&&D.word.w);
+    if(L.win&&D.word&&this.storyKey!==key){this.storyKey=key;this.hold=true;
+      return showStory(D.word.w,()=>{closeModal();this.hold=false;this.render()},D.word.st)}
     this.view(`${this.head(L.win?t('gSaved',{g:esc(g.name)}):L.why==='tiempo'?t('timeUp'):t('poor'),t('roundOf',{r:D.r,n:D.rounds}))}
       <div class="box" style="padding:16px;text-align:center"><p style="margin:0">${t('wordWas')}</p><p class="reveal">${esc(D.word?D.word.w:'')}</p>
       <p>${L.win?t('gScored',{g:esc(g.name),p:L.pts,e:L.err}):t('gFailed',{g:esc(g.name),c:esc(c.name),p:L.pts})}</p></div>
