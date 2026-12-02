@@ -8,12 +8,14 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
 
 - **1 jugador**: 494 palabras con categoría y pista graciosa, en tres dificultades. Los niveles son infinitos y el tiempo baja de 90 a 30 segundos. Hay multiplicador por racha, hasta 3 estrellas por nivel y mejor puntaje por nivel.
 - **Progreso guardado**: los niveles desbloqueados, las estrellas y los puntos se guardan en el teléfono después de cada nivel y siguen ahí aunque cierres la app. Perder no borra nada: reintentás o volvés al mapa. Desde el mapa podés tocar cualquier nivel ganado para repetirlo y mejorar tu marca.
-- **Un cuento por palabra**: al adivinar, aparece un cuento corto con humor y una moraleja que usa esa palabra (cerca de 500 cuentos por idioma). Se puede saltar o desactivar.
+- **Un cuento por palabra**: al adivinar, aparece un cuento corto con humor y una moraleja que usa esa palabra (cerca de 500 cuentos por idioma). Tocando el cuento se ve completo de una vez, y se puede desactivar desde el menú. En el duelo online lo ven los dos teléfonos.
 - **Jugador vs jugador (duelo de monedas)**: en el mismo teléfono, de 1 a 3 rondas.
   - Cada jugador arranca con 25 monedas, más lo que tenga ahorrado.
   - Elegís y pagás la bolsa de palabras de tu rival: fácil 2, media 4, difícil 6.
   - El que adivina compra su tiempo: 1 moneda cada 5 s. La pista cuesta 3.
-  - Sin errores sumás todos los puntos de la bolsa (120/180/300) y cada error resta. Si falla, el que eligió la bolsa gana la mitad.
+  - Sin errores sumás todos los puntos de la bolsa (120/180/300). Cada error tuyo se lo lleva quien eligió la bolsa (un sexto de la bolsa), y si fallás, se lleva la bolsa entera.
+  - Las bolsas van por dificultad real, no por largo: en el ahorcado las palabras cortas o con letras raras (como KIWI o YOYÓ) cuestan más que las largas.
+  - Premio por rapidez: cuanto menos tardás en adivinar, más puntos. Si la resolvés al instante, sumás hasta un 50% más de la bolsa; el premio baja de a poco hasta 0 a los 60 segundos.
   - Gana quien suma más y guarda sus monedas sobrantes para la próxima batalla.
   - **Online**: uno toca "Online: crear sala" y le pasa el código de 4 letras al otro, que entra con "Online: unirme". Cada uno juega en su teléfono. Mientras uno adivina, el otro lo mira en vivo. Cada teléfono guarda sus propios ahorros.
 - **Desafío del día**: la misma palabra para todos, cambia a medianoche. Tiene un botón para copiar el resultado y compartirlo.

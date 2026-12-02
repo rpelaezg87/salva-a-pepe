@@ -26,7 +26,7 @@ Cada idioma tiene dos archivos en la carpeta `data/`:
 - `data/words.<idioma>.json`: una lista de textos con el formato `PALABRA|Categoría|Pista`.
 - `data/stories.<idioma>.json`: los cuentos, con el formato `"PALABRA": ["cuento", "moraleja"]`.
 
-La dificultad sale sola según el largo: hasta 5 letras es fácil, de 6 a 8 es media y de 9 en adelante es difícil. En español usá mayúsculas, tildes y Ñ; en inglés, solo A–Z. Sin espacios. El cuento tiene que incluir la palabra, porque el juego la resalta. Si una palabra no tiene cuento, simplemente no se muestra.
+La dificultad es el cuarto dato de cada línea (`PALABRA|Categoría|Pista|0`, `1` o `2`) y la calcula `tools/dificultad.py`: simula jugadores y mide cuántos errores cuesta cada palabra (las cortas o con letras raras son las más difíciles). **Después de agregar o cambiar palabras, corré `python3 tools/dificultad.py`.** Si una línea no tiene ese dato, el juego usa el largo (hasta 5 letras fácil, de 6 a 8 media, 9 o más difícil). En español usá mayúsculas, tildes y Ñ; en inglés, solo A–Z. Sin espacios. El cuento tiene que incluir la palabra, porque el juego la resalta. Si una palabra no tiene cuento, simplemente no se muestra.
 
 Si agregás un archivo de datos nuevo, sumalo también a la lista `APP` de `sw.js` para que funcione sin conexión.
 

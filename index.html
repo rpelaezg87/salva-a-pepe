@@ -497,7 +497,9 @@ let used=store.get('used',[]);
 // Banco grande del idioma elegido (data/words.<idioma>.json, ~500 palabras). Si no carga, se usa el banco mínimo de arriba.
 const bankP=fetch(`data/words.${LANG.id}.json`).then(r=>r.ok?r.json():Promise.reject()).then(arr=>{
   const t=[[],[],[]];
-  for(const l of arr){const[w,c,p]=String(l).split('|');if(!w||!/^[A-ZÁÉÍÓÚÜÑ]+$/.test(w))continue;t[w.length<=5?0:w.length<=8?1:2].push({w,c,p})}
+  for(const l of arr){const[w,c,p,d]=String(l).split('|');if(!w||!/^[A-ZÁÉÍÓÚÜÑ]+$/.test(w))continue;
+    // dificultad real calculada con tools/dificultad.py (0, 1 o 2); si falta, se usa el largo
+    t[/^[012]$/.test(d)?+d:w.length<=5?0:w.length<=8?1:2].push({w,c,p})}
   return t.every(x=>x.length)?t:BANK;
 }).catch(()=>BANK);
 
@@ -778,17 +780,17 @@ async function showStory(word,next,story){
   $('#card').innerHTML=`<p class="story-k">${esc(t('storyK'))}</p><p class="reveal">${esc(word)}</p>
     <p class="story" id="stTxt" aria-live="polite" title="${esc(t('storyTap'))}"></p>
     <div id="stMoral" hidden class="moral"><b>${esc(t('moral'))}</b> ${esc(st[1])}</div>
-    <div class="acts"><button class="btn teal" id="stGo" hidden>${esc(t('storyGo'))}</button><button class="btn alt" id="stSkip">${esc(t('storySkip'))}</button></div>
+    <div class="acts"><button class="btn teal" id="stGo" hidden>${esc(t('storyGo'))}</button></div>
     <label class="chk"><input type="checkbox" id="stOff"> ${esc(t('storyOff'))}</label>`;
   $('#modal').classList.add('open');
   const box=$('#stTxt'),toks=st[0].split(/(\s+)/);let i=0,timer=null,done=false;
   const put=t=>{if(/^\s+$/.test(t)){box.append(t);return}const el=document.createElement(plain(t).includes(stem)?'mark':'span');el.textContent=t;box.append(el)};
   const finish=()=>{if(done)return;done=true;clearInterval(timer);while(i<toks.length)put(toks[i++]);
-    $('#stMoral').hidden=false;$('#stGo').hidden=false;$('#stSkip').hidden=true;$('#stGo').focus();play(...[.4,,660,.01,.05,.2,1,1.4,,,330,.06])};
+    $('#stMoral').hidden=false;$('#stGo').hidden=false;$('#stGo').focus();play(...[.4,,660,.01,.05,.2,1,1.4,,,330,.06])};
   if(reduced())finish();else timer=setInterval(()=>{if(i>=toks.length)return finish();put(toks[i++]);if(toks[i-1].trim())i<toks.length&&put(toks[i++])},70);
   box.onclick=finish;
   const go=()=>{clearInterval(timer);done=true;sfx.click();next()};
-  $('#stGo').onclick=go;$('#stSkip').onclick=go;
+  $('#stGo').onclick=go;
   $('#stOff').onchange=e=>{storyOn=!e.target.checked;store.set('stories',storyOn);$('#storyToggle').checked=storyOn};
 }
 
@@ -895,6 +897,8 @@ const BAGS=[
 BAGS.forEach((b,i)=>{b.n=t('bags')[i];b.low=t('bagsLow')[i]});
 const Duel={
   START:25,HINT:3,SEC_PER_COIN:5,MIN_T:15,MAX_T:90,
+  SPEED:.5,SPEED_T:60,   // premio por rapidez: hasta +50% de la bolsa si adivina al instante; baja hasta 0 a los 60 s
+  speedBonus(pts,used){return Math.round(pts*this.SPEED*Math.max(0,this.SPEED_T-used)/this.SPEED_T)},
   st:null,me:null,net:null,playing:0,progT:null,spec:null,settled:false,
   coin:'<i class="coin" aria-hidden="true"></i>',
   players:()=>store.get('players',{}),
@@ -911,6 +915,7 @@ const Duel={
     <li>${t('rule2',{a:BAGS[0].cost,b:BAGS[1].cost,x:BAGS[2].cost})}</li>
     <li>${t('rule3',{s:this.SEC_PER_COIN,h:this.HINT})}</li>
     <li>${t('rule4',{pts:BAGS.map(b=>b.pts).join(' / ')})}</li>
+    <li>${t('rule6',{p:Math.round(this.SPEED*100),s:this.SPEED_T})}</li>
     <li>${t('rule5')}</li></ul></div>`},
   roundsPicker(sel){return`<div class="seg" id="dr">${[1,2,3].map(r=>`<button aria-pressed="${r===sel}" data-r="${r}">${t('rounds',{r})}</button>`).join('')}</div>`},
   bindRounds(cb){$('#dr').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;cb(+b.dataset.r);$('#dr').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))}},
@@ -977,8 +982,10 @@ const Duel={
       if(D.phase!=='play'||!actor(D.g))return;const g=D.p[D.g];if(g.coins>=this.HINT)g.coins-=this.HINT;
     }else if(type==='result'){
       if(D.phase!=='play'||!actor(D.g)||data.turn!==D.turn)return;const b=BAGS[D.bag],err=Math.max(0,Math.min(MAXERR,data.err|0));
-      if(data.win){const pts=Math.round(b.pts*(MAXERR-err)/MAXERR);D.p[D.g].pts+=pts;D.last={win:true,err,pts}}
-      else{D.p[1-D.g].pts+=b.pts/2;D.last={win:false,err,pts:b.pts/2,why:data.why==='tiempo'?'tiempo':'ahorcado'}}
+      if(data.win){const used=Math.max(0,Math.min(D.secs,Math.round(data.used>=0?+data.used:D.secs))),base=Math.round(b.pts*(MAXERR-err)/MAXERR),
+        bonus=this.speedBonus(b.pts,used),pts=base+bonus,cpts=Math.round(b.pts*err/MAXERR);   // cada error del que adivina lo gana quien eligió la bolsa
+        D.p[D.g].pts+=pts;D.p[1-D.g].pts+=cpts;D.last={win:true,err,pts,base,bonus,used,cpts}}
+      else{D.p[1-D.g].pts+=b.pts;D.last={win:false,err,pts:b.pts,why:data.why==='tiempo'?'tiempo':'ahorcado'}}
       D.phase='result';
     }else if(type==='next'){
       if(D.phase!=='result'||data.turn!==D.turn)return;
@@ -1014,7 +1021,7 @@ const Duel={
       <p style="margin:0;text-align:center">${t('whichWord',{c:esc(c.name),g:esc(g.name)})}</p>
       <div class="bags">${BAGS.map((b,i)=>{const ok=c.coins>=b.cost||(broke&&i===0);return`<button class="box bag" data-b="${i}" ${ok?'':'disabled'}>
         <svg viewBox="0 0 56 56" aria-hidden="true"><path d="M14 22q-6 26 14 28q20-2 14-28z" fill="${b.col}" stroke="var(--line)" stroke-width="3" stroke-linejoin="round"/><path d="M18 22q10-10 20 0" fill="none" stroke="var(--line)" stroke-width="3"/><path d="M20 16l8 6l8-6" fill="none" stroke="var(--wood)" stroke-width="3" stroke-linecap="round"/><text x="28" y="42" text-anchor="middle" font-family="Baloo 2,system-ui" font-weight="800" font-size="13" fill="#1D2A3A">${b.pts}</text></svg>
-        <div><b>${b.n}</b><small>${t('bagLen')[b.tier]} · ${t('bagInfo',{pts:b.pts,h:b.pts/2})}</small></div>
+        <div><b>${b.n}</b><small>${t('bagLen')[b.tier]} · ${t('bagInfo',{pts:b.pts,d:b.pts/6})}</small></div>
         <span class="price">${broke&&i===0?t('free'):this.coin+b.cost}</span></button>`}).join('')}</div>
       ${broke?`<p class="note" style="text-align:center">${t('broke')}</p>`:''}
       <p class="note" style="text-align:center">${t('harder',{g:esc(g.name)})}</p>
@@ -1069,7 +1076,7 @@ const Duel={
       return showStory(D.word.w,()=>{closeModal();this.hold=false;this.render()},D.word.st)}
     this.view(`${this.head(L.win?t('gSaved',{g:esc(g.name)}):L.why==='tiempo'?t('timeUp'):t('poor'),t('roundOf',{r:D.r,n:D.rounds}))}
       <div class="box" style="padding:16px;text-align:center"><p style="margin:0">${t('wordWas')}</p><p class="reveal">${esc(D.word?D.word.w:'')}</p>
-      <p>${L.win?t('gScored',{g:esc(g.name),p:L.pts,e:L.err}):t('gFailed',{g:esc(g.name),c:esc(c.name),p:L.pts})}</p></div>
+      <p>${L.win?t('gScored',{g:esc(g.name),p:L.pts,e:L.err,s:L.used??'?',b:L.bonus||0})+(L.cpts?' '+t('errGain',{c:esc(c.name),x:L.cpts}):''):t('gFailed',{g:esc(g.name),c:esc(c.name),p:L.pts})}</p></div>
       ${this.wallets(-1)}<button class="btn teal" id="dnext">${t('cont')}</button>`);
     $('#dnext').onclick=()=>{sfx.click();$('#dnext').disabled=true;this.act('next',{turn})};
   },
@@ -1223,11 +1230,12 @@ MODES.duel={
   card(win,why){
     const D=Duel.st,g=Duel.g(),c=Duel.c(),b=BAGS[D.bag],L=D.last||{},turn=D.turn;
     const acts=[[t('cont'),'teal',()=>{Duel.hold=false;if(Duel.st.turn!==turn||Duel.st.phase!=='result')Duel.render();else Duel.act('next',{turn})}]];
-    if(win)return{title:t('gSaved',{g:g.name}),body:`<div class="rows"><div><span>${t('bagRow',{bag:LANG.id==='en'?b.n:b.low})}</span><b>${b.pts}</b></div><div><span>${t('errRow',{e:L.err,d:b.pts/6})}</span><b>−${b.pts-L.pts}</b></div>
-      <div class="tot"><span>${t('sum')}</span><b>+${L.pts} pts</b></div></div>${L.err===0?`<p><b>${t('perfect')}</b></p>`:''}${Duel.wallets(D.g)}`,acts};
-    return{title:why==='tiempo'?t('timeUp'):t('poor'),body:`<p>${t('failB',{g:esc(g.name),c:esc(c.name),p:b.pts/2})}</p>${Duel.wallets(D.g)}`,acts};
+    if(win)return{title:t('gSaved',{g:g.name}),body:`<div class="rows"><div><span>${t('bagRow',{bag:LANG.id==='en'?b.n:b.low})}</span><b>${b.pts}</b></div><div><span>${t('errRow',{e:L.err,d:b.pts/6})}</span><b>−${b.pts-(L.base??L.pts)}</b></div>
+      <div><span>${t('speedRow',{s:L.used??'?'})}</span><b>+${L.bonus||0}</b></div>
+      <div class="tot"><span>${t('sum')}</span><b>+${L.pts} pts</b></div></div>${L.cpts?`<p class="note">${t('errGain',{c:esc(c.name),x:L.cpts})}</p>`:''}${L.err===0?`<p><b>${t('perfect')}</b></p>`:''}${Duel.wallets(D.g)}`,acts};
+    return{title:why==='tiempo'?t('timeUp'):t('poor'),body:`<p>${t('failB',{g:esc(g.name),c:esc(c.name),p:b.pts})}</p>${Duel.wallets(D.g)}`,acts};
   },
-  onWin(){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:true,err:R.err,turn:Duel.st.turn});return this.card(true)},
+  onWin(secs){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:true,err:R.err,turn:Duel.st.turn,used:Math.max(0,Duel.st.secs-S.left)});return this.card(true)},
   onLose(why){clearInterval(Duel.progT);Duel.hold=true;Duel.act('result',{win:false,err:R.err,why,turn:Duel.st.turn});return this.card(false,why)}
 };
 $('#m-duel').onclick=()=>{sfx.click();mode=null;Duel.menu()};
