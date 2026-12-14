@@ -1,7 +1,7 @@
 // Service worker de ¡Salvá a Pepe!
 // Guarda el juego en el teléfono para que funcione sin conexión.
 // Al publicar una versión nueva, cambiá VERSION para que los teléfonos la actualicen.
-const VERSION = 'pepe-v26';
+const VERSION = 'pepe-v27';
 const APP = [
   './',
   './index.html',
@@ -14,6 +14,7 @@ const APP = [
   './icons/icon-512.png',
   './icons/maskable-512.png',
   './icons/apple-touch-icon.png',
+  ...['icon-192','icon-512','maskable-512','apple-touch-icon'].map(f => './icons/navidad/' + f + '.png'),
   ...[1,2,3,4,5,6,7,8].map(i => './sounds/error_' + i + '.mp3'),
   ...[1,2,3,4,5].map(i => './sounds/scratch_' + i + '.mp3'),
   './sounds/drop.mp3',

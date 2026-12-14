@@ -9,6 +9,12 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script>
+/* Temporada navideña: del 1 de diciembre al 6 de enero. Pepe usa gorrito en el mapa, aparecen adornos y cambia el ícono.
+   Para probarlo fuera de fecha: ?xmas=1 (o ?xmas=0 para apagarlo). */
+window.XMAS=(()=>{const q=new URLSearchParams(location.search).get('xmas');if(q)return q==='1';const d=new Date();return d.getMonth()===11||(d.getMonth()===0&&d.getDate()<=6)})();
+if(XMAS){document.querySelector('link[rel=icon]').href='icons/navidad/icon-192.png';document.querySelector('link[rel=apple-touch-icon]').href='icons/navidad/apple-touch-icon.png'}
+</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Pepe">
@@ -1043,6 +1049,38 @@ ZONES.forEach((z,i)=>{[z.name,z.art,z.msg]=t('zones')[i]});   // nombre, "a la P
 const zoneOf=l=>ZONES.find(z=>l>=z.from&&l<=z.to);
 function star(cx,cy,r,on){let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,rr=k%2?r*.45:r;d+=(k?'L':'M')+(cx+Math.cos(a)*rr).toFixed(1)+' '+(cy+Math.sin(a)*rr).toFixed(1)}
   return`<path class="nst${on?' on':''}" d="${d}z" fill="${on?'var(--sun)':'var(--soft)'}" stroke="var(--line)" stroke-width="1.6" stroke-linejoin="round"/>`}
+/* ---------- Navidad (ver XMAS en <head>) ----------
+   Gorrito para Pepe, arbolitos con bolas y luces, regalos, nieve suave y luces en la casa. */
+const XC=['#D7322B','#F2C230','#3C8DD9','#F1EBDA','#7FC46A'];   // colores de luces y bolas
+const SANTA_HAT=`<g><path d="M-13 -9C-14 -25 6 -33 15 -21C18 -17 20 -11 21 -6L12 -9Z" fill="#D7322B" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+  <rect x="-16" y="-13" width="32" height="7" rx="3.5" fill="#FBFAF4" stroke="var(--line)" stroke-width="2"/><circle cx="21.5" cy="-5" r="4.2" fill="#FBFAF4" stroke="var(--line)" stroke-width="2"/></g>`;
+const bulb=(x,y,i,r=1.9)=>`<circle class="fx-tw" style="animation-duration:${(.7+(i%4)*.25).toFixed(2)}s;animation-delay:-${(i*.37%1.5).toFixed(2)}s" cx="${x}" cy="${y}" r="${r}" fill="${XC[i%XC.length]}" stroke="var(--line)" stroke-width=".6"/>`;
+function xmasDeco(kind,x,y,k){
+  if(kind==='star'){   // en el Espacio: una bola de Navidad flotando
+    return`<g transform="translate(${x} ${y})"><g class="fx-wiggle" style="transform-origin:0 -14px"><path d="M0 -14v4" stroke="#F4EBB8" stroke-width="1.4"/><rect x="-3.5" y="-11" width="7" height="4" rx="1" fill="#C9A13B" stroke="var(--line)" stroke-width="1.2"/>
+      <circle cy="0" r="9" fill="${XC[k%3]}" stroke="var(--line)" stroke-width="1.8"/><path d="M-8 -1q8 4 16 0" fill="none" stroke="#FBFAF4" stroke-width="1.6" opacity=".8"/><circle cx="-3" cy="-4" r="2" fill="#fff" opacity=".7"/></g></g>`}
+  // arbolito de Navidad con estrella, bolas y luces que titilan
+  return`<g transform="translate(${x} ${y})"><rect x="-3" y="8" width="6" height="9" fill="var(--wood)" stroke="var(--line)" stroke-width="1.6"/>
+    <path d="M0 -22L10 -8H5L14 4H7L17 12H-17L-7 4H-14L-5 -8H-10Z" fill="#3F7A55" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
+    <path d="M-7 -4q8 4 14 -2M-11 7q12 5 22 -2" fill="none" stroke="#F2C230" stroke-width="1.4" stroke-linecap="round"/>
+    ${[[-3,-10],[4,-3],[-6,3],[8,9],[-11,10],[2,8]].map(([a,b],i)=>bulb(a,b,i+k)).join('')}
+    <path d="M0 -29L1.8 -24.6L6.5 -24.4L2.8 -21.4L4.1 -16.9L0 -19.5L-4.1 -16.9L-2.8 -21.4L-6.5 -24.4L-1.8 -24.6Z" fill="var(--sun)" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+}
+const gift=(x,y,k)=>{const c=XC[k%3],r=k%3===1?'#D7322B':'#3F7A55';
+  return`<g transform="translate(${x} ${y})"><rect x="-7" y="-6" width="14" height="11" rx="1.5" fill="${c}" stroke="var(--line)" stroke-width="1.6"/><path d="M0 -6v11" stroke="${r}" stroke-width="2.6"/>
+    <path d="M0 -6q-6 -6 -6 -1zM0 -6q6 -6 6 -1z" fill="${r}" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round"/></g>`};
+// luces en el techo y corona en la puerta de la casa de Pepe
+const houseXmas=()=>`<path d="M-28 -14Q-14 -22 0 -36Q14 -22 28 -14" fill="none" stroke="var(--line)" stroke-width="1.2"/>
+  ${[[-24,-15.5],[-17,-20],[-10,-25],[-4,-31],[4,-31],[10,-25],[17,-20],[24,-15.5]].map(([a,b],i)=>bulb(a,b,i,2.2)).join('')}
+  <circle cy="-4" r="5" fill="none" stroke="#3F7A55" stroke-width="3"/><circle cy="-4" r="5" fill="none" stroke="var(--line)" stroke-width=".8" stroke-dasharray="1.5 2"/><path d="M-2 0.6l2 -1.6 2 1.6" fill="#D7322B" stroke="#D7322B" stroke-width="1.6"/>`;
+// nieve suave de Navidad en las zonas donde no nieva ni hay fuego
+function xmasSnow(kind,y1,y2,W,zi){
+  if(kind!=='flower'&&kind!=='tree')return'';
+  const h=y2-y1,n=Math.max(6,Math.min(18,Math.round(h/60))),s=zi*97+500;let g='';
+  for(let k=0;k<n;k++){const a=rr(s+k),b=rr(s+k+40),c=rr(s+k+80),x=(a*W).toFixed(1),dur=9+c*6;
+    g+=`<g class="fx-move" style="--dx:${((c-.5)*40).toFixed(0)}px;--dy:${h+20}px;animation-duration:${dur.toFixed(1)}s;animation-delay:-${(b*dur).toFixed(2)}s"><circle class="fx-sway" cx="${x}" cy="${y1-8}" r="${(1.3+c*1.5).toFixed(1)}" fill="#fff" opacity=".85"/></g>`}
+  return`<g class="fx">${g}</g>`;
+}
 function deco(kind,x,y){
   if(kind==='flower')return`<g transform="translate(${x} ${y})"><path d="M0 0v12" stroke="#5E8A5A" stroke-width="2.5"/><circle r="5" fill="#fff" stroke="var(--line)" stroke-width="1.6"/><circle r="2" fill="var(--sun)"/></g>`;
   if(kind==='tree')return`<g transform="translate(${x} ${y})"><rect x="-3" y="6" width="6" height="12" fill="var(--wood)" stroke="var(--line)" stroke-width="1.6"/><path d="M0 -20L14 8H-14z" fill="#4F7F5E" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/></g>`;
@@ -1137,7 +1175,7 @@ function flagArt(id){
 function linkArt(kind,side,cx,gy,W,slope){
   const id=side==='top'?'lkTop':'lkBot',L='stroke="var(--line)" stroke-width="2" stroke-linejoin="round"';
   if(kind==='house')return`<g transform="translate(${cx} ${gy+4})"><path d="M-26 6V-16L0 -34L26 -16V6Z" fill="#E9DCC0" ${L}/><path d="M-32 -14L0 -40L32 -14" fill="none" stroke="var(--terra)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <rect x="-7" y="-12" width="14" height="18" rx="7" fill="#8A5A3B" ${L}/><rect x="12" y="-14" width="9" height="8" fill="#BCD0CC" ${L}/><path d="M14 -31v-9h6v5" fill="#9A8F86" ${L}/>
+    <rect x="-7" y="-12" width="14" height="18" rx="7" fill="#8A5A3B" ${L}/><rect x="12" y="-14" width="9" height="8" fill="#BCD0CC" ${L}/><path d="M14 -31v-9h6v5" fill="#9A8F86" ${L}/>${XMAS?houseXmas():''}
     <path d="M-20 -19V-62" stroke="#6E6A70" stroke-width="2.4" stroke-linecap="round"/><circle cx="-20" cy="-63" r="2.2" fill="var(--ochre)" stroke="var(--line)" stroke-width="1"/>
     <g transform="translate(-19 -61)"><g class="fx-flag"><clipPath id="flagc"><rect width="24" height="16" rx="1"/></clipPath><g clip-path="url(#flagc)">${flagArt(LANG.id)}</g><rect width="24" height="16" rx="1" fill="none" stroke="var(--line)" stroke-width="1.2"/></g></g></g>`;
   if(kind==='bridge'){const y0=gy-15,y1=gy+15;
@@ -1172,8 +1210,11 @@ function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null,lockAt=0}){
   const reached=j=>j<=n?pg.from+j-1<=doneTo:doneTo>pg.to;   // ¿Pepe ya llegó al punto j del camino?
   const kBot=pg.idx===0?'house':linkKind(pg.idx-1),kTop=linkKind(pg.idx),locked=U<=pg.to;
   let out=`<rect width="${W}" height="${H}" fill="${pg.z.bg}"/>`;
-  for(let k=0,y=H-BOTZ-24;y>TOPZ+24;k++,y-=70){const x=k%2===0?16+((k*37)%28):W-16-((k*53)%28);out+=deco(pg.z.deco,x,y);if(pg.z.deco==='volcano')out+=smoke(x,y)}
-  out+=weather(pg.z.deco,0,H,W,pg.idx);
+  for(let k=0,y=H-BOTZ-24;y>TOPZ+24;k++,y-=70){const x=k%2===0?16+((k*37)%28):W-16-((k*53)%28);
+    if(XMAS&&k%3===1){out+=xmasDeco(pg.z.deco,x,y,k);continue}
+    out+=deco(pg.z.deco,x,y);if(pg.z.deco==='volcano')out+=smoke(x,y);
+    if(XMAS&&k%3===2)out+=gift(x+(x<W/2?20:-20),y+12,k)}
+  out+=weather(pg.z.deco,0,H,W,pg.idx);if(XMAS)out+=xmasSnow(pg.z.deco,0,H,W,pg.idx);
   const road=pts.slice(1).map((p,j)=>cv(pts[j],p)).join('');
   out+=`<path d="${road}" fill="none" stroke="#ffffffb0" stroke-width="16" stroke-linecap="round"/><path d="${road}" fill="none" stroke="var(--line)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round" opacity=".55"/>`;
   const red=pts.slice(1).map((p,j)=>reached(j+1)&&j!==grow?cv(pts[j],p):'').join('');
@@ -1206,7 +1247,7 @@ function drawPage(pg,{at,U,pr,doneTo,grow=-1,walk=null,lockAt=0}){
     <g id="pArmR" class="pp"><path d="M6 18L13 28" fill="none" ${LN} stroke-width="3.2"/><circle cx="13.6" cy="29" r="2.6" fill="#F2D3B3" ${LN} stroke-width="1.4"/></g>
     <rect x="-7" y="15" width="14" height="16" rx="6" fill="var(--coral)" stroke="var(--line)" stroke-width="2"/><path d="M-4 15.5v10M4 15.5v10" stroke="#6B4630" stroke-width="2" stroke-linecap="round"/>
     <g id="pHead" class="pp"><circle r="15" fill="#F2D3B3" stroke="var(--line)" stroke-width="2.5"/>
-    <path d="M-14 -4q3-12 14-12 11 0 14 12q-7-6-14-4-7-2-14 4z" fill="#4A3226" stroke="var(--line)" stroke-width="2"/>
+    <path d="M-14 -4q3-12 14-12 11 0 14 12q-7-6-14-4-7-2-14 4z" fill="#4A3226" stroke="var(--line)" stroke-width="2"/>${XMAS?SANTA_HAT:''}
     <g id="pEyes" class="pp"><circle cx="-5" cy="1" r="2" fill="var(--line)"/><circle cx="5" cy="1" r="2" fill="var(--line)"/></g>
     <path id="pMouth" d="M-6 7q6 6 12 0" fill="none" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/></g>
     <!-- brazos en pose, delante de la cabeza: solo aparecen durante algunos gestos -->

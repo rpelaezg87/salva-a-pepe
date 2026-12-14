@@ -8,7 +8,7 @@ El código ya está en https://github.com/rpelaezg87/salva-a-pepe. Para publicar
 3. En uno o dos minutos el juego queda en `https://rpelaezg87.github.io/salva-a-pepe/`.
 
 ## Actualizar el juego
-Subí los archivos cambiados y, en `sw.js`, subí en uno el número de `VERSION` (hoy va por `'pepe-v20'`, la próxima sería `'pepe-v21'`). El juego busca primero en internet el código y los textos, así que los teléfonos con conexión ven la versión nueva enseguida; cambiar la versión hace que también se renueve la copia guardada para jugar sin conexión.
+Subí los archivos cambiados y, en `sw.js`, subí en uno el número de `VERSION` (hoy va por `'pepe-v27'`, la próxima sería `'pepe-v28'`). El juego busca primero en internet el código y los textos, así que los teléfonos con conexión ven la versión nueva enseguida; cambiar la versión hace que también se renueve la copia guardada para jugar sin conexión.
 
 ## Sobre el modo online
 El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y el código de sala sirve para que se encuentren. Usa el servidor público gratuito de PeerJS (0.peerjs.com) y sus servidores de reenvío para redes móviles. No necesita cuentas ni que pagues nada, pero es un servicio comunitario sin garantía. Si algún día deja de responder, se puede usar un servidor propio de PeerJS. Para probar con un servidor propio, agregá `?peer=host:puerto` a la dirección del juego.
@@ -59,3 +59,8 @@ Todo está en `index.html`, en cinco bloques:
 3. **Motor**: reglas puras del ahorcado, sin pantalla. Lo reutiliza cualquier modo.
 4. **Modos**: objetos con `start`, `wordFor`, `timeFor`, `onWin` y `onLose` (1 jugador, desafío del día y duelo). Para sumar un modo nuevo se agrega otro objeto en `MODES`.
 5. **Interfaz**: dibujo a lápiz, teclado, marcador, ventanas de resultado, vidas (`Lives`: 3, una nueva cada 5 minutos), el mapa por páginas (`drawPage` y `mapRun`, con las uniones entre zonas) y el duelo (`Duel`).
+
+## Navidad
+La temporada va del 1 de diciembre al 6 de enero (variable `XMAS`, en el `<head>` de `index.html`). En esas fechas Pepe usa gorrito en el mapa, aparecen los adornos y la pestaña del navegador muestra el ícono navideño. Para probarlo fuera de fecha, agregá `?xmas=1` a la dirección (`?xmas=0` lo apaga).
+
+El ícono de la app instalada sale de `manifest.webmanifest`, que no puede cambiar solo por fecha. En diciembre apuntá sus íconos a `icons/navidad/`; después del 6 de enero volvé a poner `icons/` y subí la `VERSION` de `sw.js`.
