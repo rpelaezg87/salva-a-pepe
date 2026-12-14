@@ -1291,7 +1291,8 @@ const Idle={t:null,last:'',busy:false,movedAt:0,
   ready(){return $('#map').style.display==='flex'&&!$('#modal').classList.contains('open')&&!reduced()&&!document.hidden&&$('#pAll')&&performance.now()-Idle.movedAt>1500},
   async go(){
     if(Idle.busy)return;if(!Idle.ready())return Idle.kick(1500);
-    const names=Object.keys(Idle.acts).filter(n=>n!==Idle.last),n=names[Math.floor(Math.random()*names.length)];
+    const names=Object.keys(Idle.acts).filter(n=>n!==Idle.last&&(XMAS||n!=='santa'));   // el disfraz de Papá Noel, solo en Navidad
+    const n=XMAS&&Idle.last!=='santa'&&Math.random()<.25?'santa':names[Math.floor(Math.random()*names.length)];
     Idle.last=n;Idle.busy=true;try{await Idle.acts[n]()}catch(e){}Idle.busy=false;Idle.mouth('smile');
     Idle.kick(3500+Math.random()*4000)},
   an(sel,kf,o){const e=$(sel);if(!e)return Promise.resolve();return e.animate(kf,{easing:'ease-in-out',...o}).finished.catch(()=>{})},
@@ -1410,6 +1411,32 @@ const Idle={t:null,last:'',busy:false,movedAt:0,
       play(...[.3,,700,.02,.15,.2,,1.5,6]);
       if(paper)await paper.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(40px,-34px) rotate(-14deg)',opacity:1,offset:.35},{transform:'translate(85px,-30px) rotate(6deg)',opacity:1,offset:.65},{transform:'translate(140px,-62px) rotate(-10deg)',opacity:0}],{duration:1900,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
       Idle.pose(['#pArmR'],['#pUpR']);Idle.clear()},
+    // Navidad: se disfraza de Papá Noel con una nube de humo, ríe "jo jo jo" y saca un regalo
+    async santa(){await Idle.fetch();Idle.mouth('o');
+      const W='#FBFAF4',R='#D7322B',Ln='stroke="var(--line)"';
+      const puff=()=>{play(...[.3,,260,.02,.08,.25,4,.4,,,,,,.6]);
+        for(let k=0;k<9;k++){const a=k/9*Math.PI*2;Idle.spawn(`<circle r="${4+k%3}" fill="${W}" ${Ln} stroke-width=".8"/>`,Math.cos(a)*8,14+Math.sin(a)*14,Math.cos(a)*16,Math.sin(a)*16-6,700)}};
+      puff();await Idle.wait(260);
+      const suit=Idle.prop(`<path d="M-6 18L-12.5 27M6 18L12.5 27" fill="none" ${Ln} stroke-width="6" stroke-linecap="round"/><path d="M-6 18L-12.5 27M6 18L12.5 27" fill="none" stroke="${R}" stroke-width="3.6" stroke-linecap="round"/>
+        <circle cx="-12.8" cy="27.4" r="2.3" fill="${W}" ${Ln} stroke-width="1"/><circle cx="12.8" cy="27.4" r="2.3" fill="${W}" ${Ln} stroke-width="1"/>
+        <rect x="-10" y="15" width="20" height="17" rx="6" fill="${R}" ${Ln} stroke-width="2"/><path d="M0 15.5v14" stroke="${W}" stroke-width="3"/>
+        <rect x="-9.6" y="22.6" width="19.2" height="3.8" fill="var(--line)"/><rect x="-2.6" y="22" width="5.2" height="5" rx=".8" fill="none" stroke="#F2C230" stroke-width="1.4"/>
+        <rect x="-10" y="29" width="20" height="3.4" rx="1.7" fill="${W}" ${Ln} stroke-width="1.2"/>
+        <path d="M-12.5 3Q-14 21 0 23Q14 21 12.5 3Q9 11 0 11Q-9 11 -12.5 3Z" fill="${W}" ${Ln} stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M-7 6.5q3.5 -3.4 7 -.6q3.5 -2.8 7 .6q-3.6 2.2 -7 .2q-3.4 2 -7 -.2z" fill="${W}" ${Ln} stroke-width="1.2" stroke-linejoin="round"/>`);
+      await Idle.popIn(suit);Idle.mouth('grin');await Idle.wait(250);
+      // jo, jo, jo: la panza rebota y salen las risas
+      const ho=LANG.id==='en'?'HO':'JO';
+      for(let k=0;k<3;k++){Idle.mouth('big');play(...[.35,,130+k*12,.02,.06,.1,1,1.4,,,,,,.2]);
+        Idle.spawn(`<text font-size="9" text-anchor="middle" fill="${R}" stroke="var(--line)" stroke-width=".5" font-family="Londrina Solid,system-ui,sans-serif">${ho}</text>`,(k-1)*9,-20,(k-1)*6,-16,1100);
+        await Idle.an('#pAll',[{transform:'translateY(0) scale(1)'},{transform:'translateY(-3px) scale(1.04,.97)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:380});
+        Idle.mouth('grin');await Idle.wait(120)}
+      // saca un regalo y lo muestra
+      const g=Idle.prop(`<g transform="translate(19 24)"><rect x="-5.5" y="-4.5" width="11" height="9" rx="1.2" fill="#3F7A55" ${Ln} stroke-width="1.2"/><path d="M0 -4.5v9" stroke="${R}" stroke-width="2.2"/><path d="M0 -4.5q-5 -5 -5 -.8zM0 -4.5q5 -5 5 -.8z" fill="${R}" ${Ln} stroke-width="1"/></g>`);
+      await Idle.popIn(g);play(...[.2,,880,.01,.05,.2,,2,,,200,.05]);
+      if(g)await g.animate([{transform:'translateY(0)'},{transform:'translateY(-5px)',offset:.5},{transform:'translateY(0)'}],{duration:500,iterations:2}).finished.catch(()=>{});
+      await Idle.wait(500);await Idle.popOut(g);
+      puff();await Idle.wait(200);await Idle.popOut(suit);Idle.clear()},
     async sweat(){Idle.mouth('flat');
       Idle.spawn('<path d="M0 -3q2.5 3.5 0 5q-2.5-1.5 0-5z" fill="#7FD3FF" stroke="var(--line)" stroke-width=".7"/>',9,-9,1,9,1400);
       await Idle.wait(500);
