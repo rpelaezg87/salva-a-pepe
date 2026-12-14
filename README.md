@@ -31,7 +31,7 @@ Juego del ahorcado para el celular. Se instala como app desde el navegador, func
   - Cada zona tiene su clima y sus animales: viento, conejo y mariposa en la Pradera; lluvia y pájaros en el Bosque; nieve y un águila en las Montañas; brasas, humo y una lagartija en el Volcán; estrellas fugaces y un perrito astronauta en el Espacio.
   - En la casa de Pepe, al comienzo del mapa, flamea la bandera del idioma que elegiste (blanca si es Latinoamérica neutro).
   - Pepe lleva una **mochila** y, si no tocás nada por unos segundos, se entretiene: se rasca la cabeza, mira al cielo, mira hacia ambos lados, camina de un lado a otro, bosteza, te saluda, silba, estornuda, baila o da una pirueta. A veces saca algo de la mochila y hace burbujas, salta la cuerda, hace malabares con naranjas o arma un avión de papel y lo lanza. Con cualquier toque vuelve a esperarte.
-- **Navidad** (del 1 de diciembre al 6 de enero): Pepe usa gorrito de Papá Noel en el mapa, aparecen arbolitos con luces, regalos y nieve suave (en el Espacio, bolas de Navidad flotando), y la casa de Pepe tiene luces en el techo y una corona en la puerta. El ícono de la app también se viste de Navidad.
+- **Navidad** (del 1 de diciembre al 6 de enero): Pepe usa gorrito de Papá Noel en el mapa y mientras jugás, aparecen arbolitos con luces, regalos y nieve suave (en el Espacio, bolas de Navidad flotando), y la casa de Pepe tiene luces en el techo y una corona en la puerta. El ícono de la app también se viste de Navidad.
 - **Música original**: el mapa tiene su tema, y cada zona tiene uno propio mientras jugás:
   - Pradera: marimba y ukelele.
   - Bosque: flauta y pizzicato.

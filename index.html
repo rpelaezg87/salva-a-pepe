@@ -415,6 +415,10 @@ padding:0;box-shadow:0 2.5px 0 #3B243340;transition:background .15s,color .15s}
         <g class="part" id="p1">
           <path class="ink" d="M150 41a21 21 0 1 1 0 42a21 21 0 1 1 0-42" fill="#F2D3B3" stroke-width="3"/>
           <path class="ink" d="M131 54q4-16 19-17 15 1 19 17q-9-8-19-6-10-2-19 6z" fill="#4A3226" stroke-width="2.5"/>
+          <!-- gorrito de Navidad: se quita al arrancar si no es temporada (XMAS) -->
+          <path class="ink xhat" d="M131.8 49.4C130.4 27 158.4 15.8 171 32.6C175.2 38.2 178 46.6 179.4 53.6L166.8 49.4Z" fill="#D7322B" stroke-width="2.5"/>
+          <path class="ink xhat" d="M132.5 43.8h35a4.9 4.9 0 0 1 0 9.8h-35a4.9 4.9 0 0 1 0-9.8z" fill="#FBFAF4" stroke-width="2.5"/>
+          <path class="ink xhat" d="M180.1 49.1a5.9 5.9 0 1 1 0 11.8a5.9 5.9 0 1 1 0-11.8" fill="#FBFAF4" stroke-width="2.5"/>
           <g class="face" stroke-width="2.5" fill="none">
             <g data-m="0"><circle cx="143" cy="62" r="2.6" fill="var(--line)"/><circle cx="157" cy="62" r="2.6" fill="var(--line)"/><path d="M142 71q8 7 16 0"/></g>
             <g data-m="1"><circle cx="143" cy="63" r="2.6" fill="var(--line)"/><circle cx="157" cy="63" r="2.6" fill="var(--line)"/><path d="M139 56l7 2M161 56l-7 2M143 73h14"/></g>
@@ -925,6 +929,7 @@ const say=t=>{$('#bubble').textContent=t};
 const PART_SPEED=7;               // ms por unidad de largo del trazo
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pencil=$('#pencil');
+if(!XMAS)document.querySelectorAll('.xhat').forEach(e=>e.remove());   // el gorrito solo en Navidad
 let drawQ=Promise.resolve(), drawGen=0, pencilOff=null;
 function setMood(m){document.querySelectorAll('.face>g').forEach(g=>g.style.display=+g.dataset.m===m?'block':'none')}
 function resetPepe(){

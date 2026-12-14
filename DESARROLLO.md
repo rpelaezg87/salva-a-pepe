@@ -8,7 +8,7 @@ El código ya está en https://github.com/rpelaezg87/salva-a-pepe. Para publicar
 3. En uno o dos minutos el juego queda en `https://rpelaezg87.github.io/salva-a-pepe/`.
 
 ## Actualizar el juego
-Subí los archivos cambiados y, en `sw.js`, subí en uno el número de `VERSION` (hoy va por `'pepe-v27'`, la próxima sería `'pepe-v28'`). El juego busca primero en internet el código y los textos, así que los teléfonos con conexión ven la versión nueva enseguida; cambiar la versión hace que también se renueve la copia guardada para jugar sin conexión.
+Subí los archivos cambiados y, en `sw.js`, subí en uno el número de `VERSION` (hoy va por `'pepe-v28'`, la próxima sería `'pepe-v29'`). El juego busca primero en internet el código y los textos, así que los teléfonos con conexión ven la versión nueva enseguida; cambiar la versión hace que también se renueve la copia guardada para jugar sin conexión.
 
 ## Sobre el modo online
 El modo online usa PeerJS: conecta los dos teléfonos directamente con WebRTC, y el código de sala sirve para que se encuentren. Usa el servidor público gratuito de PeerJS (0.peerjs.com) y sus servidores de reenvío para redes móviles. No necesita cuentas ni que pagues nada, pero es un servicio comunitario sin garantía. Si algún día deja de responder, se puede usar un servidor propio de PeerJS. Para probar con un servidor propio, agregá `?peer=host:puerto` a la dirección del juego.
