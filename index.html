@@ -222,6 +222,8 @@ clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%,8px 50%)}
 .fx-lava{animation:fxlava 1.4s ease-in-out infinite alternate}
 @keyframes fxlava{to{fill:#F6A04D}}
 .fx-tw{animation:fxtw ease-in-out infinite alternate}
+.xl{animation-name:fxxl,fxtw;animation-timing-function:step-end,ease-in-out;animation-iteration-count:infinite;animation-direction:normal,alternate}
+@keyframes fxxl{0%,100%{fill:#D7322B}25%{fill:#F2C230}50%{fill:#3C8DD9}75%{fill:#7FC46A}}
 @keyframes fxtw{from{opacity:.15}to{opacity:1}}
 .fx-shoot{opacity:0;animation:fxshoot 7s ease-in infinite}
 /* animales */
@@ -655,6 +657,7 @@ const sfx={
    El mapa tiene su tema y cada zona tiene el suyo. Se descargan recién cuando hacen falta. */
 const TRACKS={
   map:{url:'sounds/map_theme.mp3',len:16.27,gain:.5},
+  mapXmas:{url:'sounds/map_xmas.mp3',len:32,gain:.5},   // en Navidad: Jingle Bells (dominio público), arreglo propio
   zone0:{url:'sounds/zone_pradera.mp3',len:19.2,gain:.26},
   zone1:{url:'sounds/zone_bosque.mp3',len:17.778,gain:.26},
   zone2:{url:'sounds/zone_montanas.mp3',len:16.552,gain:.26},
@@ -684,7 +687,7 @@ function playTrack(name,rate=1){
 }
 function setMusicRate(r){if(wantTrack)wantTrack.rate=r;if(!mus)return;try{mus.src.playbackRate.setTargetAtTime(r,zzfxX.currentTime,.4)}catch(e){}}
 function stopMusic(t=.5){wantTrack=null;const m=mus;mus=null;fadeOut(m,t)}
-const startMusic=()=>playTrack('map');
+const startMusic=()=>playTrack(XMAS?'mapXmas':'map');
 function paintMusic(){$('#mNo').style.display=musicOn&&!muted?'none':'';$('#mMusic').setAttribute('aria-pressed',String(musicOn&&!muted))}
 $('#mMusic').onclick=()=>{
   if(muted){muted=false;store.set('mute',false);setMute();musicOn=true}else musicOn=!musicOn;
@@ -1059,7 +1062,9 @@ function star(cx,cy,r,on){let d='';for(let k=0;k<10;k++){const a=-Math.PI/2+k*Ma
 const XC=['#D7322B','#F2C230','#3C8DD9','#F1EBDA','#7FC46A'];   // colores de luces y bolas
 const SANTA_HAT=`<g><path d="M-13 -9C-14 -25 6 -33 15 -21C18 -17 20 -11 21 -6L12 -9Z" fill="#D7322B" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
   <rect x="-16" y="-13" width="32" height="7" rx="3.5" fill="#FBFAF4" stroke="var(--line)" stroke-width="2"/><circle cx="21.5" cy="-5" r="4.2" fill="#FBFAF4" stroke="var(--line)" stroke-width="2"/></g>`;
-const bulb=(x,y,i,r=1.9)=>`<circle class="fx-tw" style="animation-duration:${(.7+(i%4)*.25).toFixed(2)}s;animation-delay:-${(i*.37%1.5).toFixed(2)}s" cx="${x}" cy="${y}" r="${r}" fill="${XC[i%XC.length]}" stroke="var(--line)" stroke-width=".6"/>`;
+// cada luz va cambiando de color (rojo, amarillo, azul, verde) y titila; las vecinas nunca tienen el mismo color
+const bulb=(x,y,i,r=1.9)=>`<g class="xl" fill="${XC[i%XC.length]}" style="animation-duration:2.4s,${(.5+(i%4)*.2).toFixed(1)}s;animation-delay:-${(i*.6%2.4).toFixed(1)}s,-${(i*.37%1.5).toFixed(2)}s">
+  <circle cx="${x}" cy="${y}" r="${(r*2.1).toFixed(1)}" fill-opacity=".3"/><circle cx="${x}" cy="${y}" r="${r}" stroke="var(--line)" stroke-width=".6"/></g>`;
 function xmasDeco(kind,x,y,k){
   if(kind==='star'){   // en el Espacio: una bola de Navidad flotando
     return`<g transform="translate(${x} ${y})"><g class="fx-wiggle" style="transform-origin:0 -14px"><path d="M0 -14v4" stroke="#F4EBB8" stroke-width="1.4"/><rect x="-3.5" y="-11" width="7" height="4" rx="1" fill="#C9A13B" stroke="var(--line)" stroke-width="1.2"/>
@@ -1068,7 +1073,7 @@ function xmasDeco(kind,x,y,k){
   return`<g transform="translate(${x} ${y})"><rect x="-3" y="8" width="6" height="9" fill="var(--wood)" stroke="var(--line)" stroke-width="1.6"/>
     <path d="M0 -22L10 -8H5L14 4H7L17 12H-17L-7 4H-14L-5 -8H-10Z" fill="#3F7A55" stroke="var(--line)" stroke-width="2" stroke-linejoin="round"/>
     <path d="M-7 -4q8 4 14 -2M-11 7q12 5 22 -2" fill="none" stroke="#F2C230" stroke-width="1.4" stroke-linecap="round"/>
-    ${[[-3,-10],[4,-3],[-6,3],[8,9],[-11,10],[2,8]].map(([a,b],i)=>bulb(a,b,i+k)).join('')}
+    ${[[1,-15],[-3,-10],[4,-3],[-4,-2],[2,-1],[-6,3],[8,9],[-11,10],[2,8],[-6,9],[11,6]].map(([a,b],i)=>bulb(a,b,i+k)).join('')}
     <path d="M0 -29L1.8 -24.6L6.5 -24.4L2.8 -21.4L4.1 -16.9L0 -19.5L-4.1 -16.9L-2.8 -21.4L-6.5 -24.4L-1.8 -24.6Z" fill="var(--sun)" stroke="var(--line)" stroke-width="1.2" stroke-linejoin="round"/></g>`;
 }
 const gift=(x,y,k)=>{const c=XC[k%3],r=k%3===1?'#D7322B':'#3F7A55';
@@ -1411,32 +1416,54 @@ const Idle={t:null,last:'',busy:false,movedAt:0,
       play(...[.3,,700,.02,.15,.2,,1.5,6]);
       if(paper)await paper.animate([{transform:'translate(0,0) rotate(0)',opacity:1},{transform:'translate(40px,-34px) rotate(-14deg)',opacity:1,offset:.35},{transform:'translate(85px,-30px) rotate(6deg)',opacity:1,offset:.65},{transform:'translate(140px,-62px) rotate(-10deg)',opacity:0}],{duration:1900,easing:'ease-out',fill:'forwards'}).finished.catch(()=>{});
       Idle.pose(['#pArmR'],['#pUpR']);Idle.clear()},
-    // Navidad: se disfraza de Papá Noel con una nube de humo, ríe "jo jo jo" y saca un regalo
+    // Navidad: con una nube de humo se disfraza de Papá Noel (traje, barba, botas y bolsa de regalos),
+    // se ríe "jo, jo, jo" con las manos en la panza y levanta un regalo
     async santa(){await Idle.fetch();Idle.mouth('o');
-      const W='#FBFAF4',R='#D7322B',Ln='stroke="var(--line)"';
+      const W='#FBFAF4',R='#D7322B',RD='#A9241F',Ln='stroke="var(--line)"',G='#F2C230',K='#2A2530';
+      const SACK=`<g transform="translate(-13 15) rotate(-14)"><rect x="-6" y="-15" width="7" height="7" rx="1" fill="#3F7A55" ${Ln} stroke-width="1.2" transform="rotate(-12)"/><rect x="-1" y="-16" width="7" height="7" rx="1" fill="${R}" ${Ln} stroke-width="1.2" transform="rotate(10)"/><path d="M2 -16v7" stroke="${G}" stroke-width="1.4" transform="rotate(10)"/>
+        <path d="M-9 9Q-12 -5 -4 -9H4Q12 -5 9 9Q0 14 -9 9Z" fill="#B5824C" ${Ln} stroke-width="1.8" stroke-linejoin="round"/><path d="M-5 -8.5Q0 -6 5 -8.5" fill="none" stroke="#7A5230" stroke-width="2" stroke-linecap="round"/><path d="M-3 2l2 -2M3 5l1.6 -2.2" stroke="#8E6438" stroke-width="1" stroke-linecap="round"/></g>`;
+      const SUIT=`<rect x="-8.5" y="30" width="7" height="5.5" rx="2.4" fill="${K}" ${Ln} stroke-width="1.4"/><rect x="1.5" y="30" width="7" height="5.5" rx="2.4" fill="${K}" ${Ln} stroke-width="1.4"/>
+        <path d="M-8 15.5Q0 13.5 8 15.5Q12 22 11 31H-11Q-12 22 -8 15.5Z" fill="${R}" ${Ln} stroke-width="2" stroke-linejoin="round"/>
+        <path d="M5 17Q9 22 8.5 29" fill="none" stroke="${RD}" stroke-width="2" stroke-linecap="round" opacity=".6"/>
+        <rect x="-1.9" y="15" width="3.8" height="15" rx="1.9" fill="${W}" ${Ln} stroke-width="1"/>
+        <rect x="-11" y="23.3" width="22" height="3.8" fill="${K}"/><rect x="-2.8" y="22.6" width="5.6" height="5.2" rx="1" fill="none" stroke="${G}" stroke-width="1.5"/>
+        <path d="M-12 29.6a2.2 2.2 0 0 1 2.4 -1.6a2.3 2.3 0 0 1 4.2 0a2.3 2.3 0 0 1 4.2 0a2.3 2.3 0 0 1 4.2 0a2.3 2.3 0 0 1 4.2 0a2.3 2.3 0 0 1 4.4 1.6a2.2 2.2 0 0 1 -2.2 3.2h-19.4a2.2 2.2 0 0 1 -2 -3.2z" fill="${W}" ${Ln} stroke-width="1.2" stroke-linejoin="round"/>`;
+      const FACE=`<circle cx="-9" cy="5.5" r="2.6" fill="#F29A9A" opacity=".75"/><circle cx="9" cy="5.5" r="2.6" fill="#F29A9A" opacity=".75"/>
+        <path d="M-8.5 -2.6q3.5 -2.6 6 -.6M8.5 -2.6q-3.5 -2.6 -6 -.6" fill="none" stroke="var(--line)" stroke-width="3.4" stroke-linecap="round"/><path d="M-8.5 -2.6q3.5 -2.6 6 -.6M8.5 -2.6q-3.5 -2.6 -6 -.6" fill="none" stroke="${W}" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M-13.6 4.5a3 3 0 0 0 .4 5a3.2 3.2 0 0 0 1.6 5a3.2 3.2 0 0 0 3.8 4.2a3.3 3.3 0 0 0 4.8 2.6a3.3 3.3 0 0 0 5 0a3.3 3.3 0 0 0 4.8 -2.6a3.2 3.2 0 0 0 3.8 -4.2a3.2 3.2 0 0 0 1.6 -5a3 3 0 0 0 .4 -5Q10 9 5 10Q0 9 -5 10Q-10 9 -13.6 4.5Z" fill="${W}" ${Ln} stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M0 6.2C-2.5 3.6 -6.5 3.8 -9 5.8C-10.4 7 -11.6 6 -11.4 4.6C-12.6 7.6 -10.4 9.4 -7.4 9Q-3 8.6 0 7.4Q3 8.6 7.4 9C10.4 9.4 12.6 7.6 11.4 4.6C11.6 6 10.4 7 9 5.8C6.5 3.8 2.5 3.6 0 6.2Z" fill="${W}" ${Ln} stroke-width="1.3" stroke-linejoin="round"/>
+        <circle cx="0" cy="4.6" r="2.3" fill="#E98A7E" ${Ln} stroke-width="1"/>`;
+      const MOUTH=`<g id="sMouth" class="pp" style="transform-origin:50% 0"><path d="M-3.2 10.2h6.4q0 4.6 -3.2 4.6t-3.2 -4.6z" fill="#5A2430" ${Ln} stroke-width="1.1" stroke-linejoin="round"/><path d="M-1.8 13.4q1.8 -1.6 3.6 0q-1.8 1.2 -3.6 0z" fill="#E9707A"/></g>`;
+      const arm=(d,gx,gy)=>`<path d="${d}" fill="none" ${Ln} stroke-width="6.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${R}" stroke-width="4" stroke-linecap="round"/><circle cx="${gx}" cy="${gy}" r="2.8" fill="${K}" ${Ln} stroke-width="1"/>`;
+      const cuff=(x,y,a)=>`<rect x="-2.8" y="-1.4" width="5.6" height="2.8" rx="1.4" fill="${W}" ${Ln} stroke-width="1" transform="translate(${x} ${y}) rotate(${a})"/>`;
+      const ARMS_SIDE=arm('M-7 18L-12.6 27.4',-13.6,29.2)+cuff(-12.4,27,56)+arm('M7 18L12.6 27.4',13.6,29.2)+cuff(12.4,27,-56);
+      const ARMS_BELLY=arm('M-7 18Q-14 21 -6.5 25.5',-5.4,26)+cuff(-7.6,25,-40)+arm('M7 18Q14 21 6.5 25.5',5.4,26)+cuff(7.6,25,40);
+      const GIFT=`<g transform="translate(22.5 9)"><rect x="-5.5" y="-4.5" width="11" height="9" rx="1.2" fill="#3F7A55" ${Ln} stroke-width="1.2"/><path d="M0 -4.5v9" stroke="${R}" stroke-width="2.2"/><path d="M0 -4.5q-5 -5 -5 -.8zM0 -4.5q5 -5 5 -.8z" fill="${R}" ${Ln} stroke-width="1"/></g>`;
+      const ARMS_GIFT=arm('M-7 18L-12.6 27.4',-13.6,29.2)+cuff(-12.4,27,56)+arm('M7 18Q14 17 18 14.5',18.8,14)+cuff(16.6,15.4,-30)+GIFT;
+      const sparkle=(x,y)=>{for(let k=0;k<4;k++){const a=k*Math.PI/2+.6;Idle.spawn(`<path d="M0 -3L.8 -.8L3 0L.8 .8L0 3L-.8 .8L-3 0L-.8 -.8Z" fill="${G}" ${Ln} stroke-width=".5"/>`,x,y,Math.cos(a)*12,Math.sin(a)*12,700)}};
       const puff=()=>{play(...[.3,,260,.02,.08,.25,4,.4,,,,,,.6]);
-        for(let k=0;k<9;k++){const a=k/9*Math.PI*2;Idle.spawn(`<circle r="${4+k%3}" fill="${W}" ${Ln} stroke-width=".8"/>`,Math.cos(a)*8,14+Math.sin(a)*14,Math.cos(a)*16,Math.sin(a)*16-6,700)}};
-      puff();await Idle.wait(260);
-      const suit=Idle.prop(`<path d="M-6 18L-12.5 27M6 18L12.5 27" fill="none" ${Ln} stroke-width="6" stroke-linecap="round"/><path d="M-6 18L-12.5 27M6 18L12.5 27" fill="none" stroke="${R}" stroke-width="3.6" stroke-linecap="round"/>
-        <circle cx="-12.8" cy="27.4" r="2.3" fill="${W}" ${Ln} stroke-width="1"/><circle cx="12.8" cy="27.4" r="2.3" fill="${W}" ${Ln} stroke-width="1"/>
-        <rect x="-10" y="15" width="20" height="17" rx="6" fill="${R}" ${Ln} stroke-width="2"/><path d="M0 15.5v14" stroke="${W}" stroke-width="3"/>
-        <rect x="-9.6" y="22.6" width="19.2" height="3.8" fill="var(--line)"/><rect x="-2.6" y="22" width="5.2" height="5" rx=".8" fill="none" stroke="#F2C230" stroke-width="1.4"/>
-        <rect x="-10" y="29" width="20" height="3.4" rx="1.7" fill="${W}" ${Ln} stroke-width="1.2"/>
-        <path d="M-12.5 3Q-14 21 0 23Q14 21 12.5 3Q9 11 0 11Q-9 11 -12.5 3Z" fill="${W}" ${Ln} stroke-width="1.6" stroke-linejoin="round"/>
-        <path d="M-7 6.5q3.5 -3.4 7 -.6q3.5 -2.8 7 .6q-3.6 2.2 -7 .2q-3.4 2 -7 -.2z" fill="${W}" ${Ln} stroke-width="1.2" stroke-linejoin="round"/>`);
-      await Idle.popIn(suit);Idle.mouth('grin');await Idle.wait(250);
-      // jo, jo, jo: la panza rebota y salen las risas
-      const ho=LANG.id==='en'?'HO':'JO';
-      for(let k=0;k<3;k++){Idle.mouth('big');play(...[.35,,130+k*12,.02,.06,.1,1,1.4,,,,,,.2]);
-        Idle.spawn(`<text font-size="9" text-anchor="middle" fill="${R}" stroke="var(--line)" stroke-width=".5" font-family="Londrina Solid,system-ui,sans-serif">${ho}</text>`,(k-1)*9,-20,(k-1)*6,-16,1100);
-        await Idle.an('#pAll',[{transform:'translateY(0) scale(1)'},{transform:'translateY(-3px) scale(1.04,.97)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:380});
-        Idle.mouth('grin');await Idle.wait(120)}
-      // saca un regalo y lo muestra
-      const g=Idle.prop(`<g transform="translate(19 24)"><rect x="-5.5" y="-4.5" width="11" height="9" rx="1.2" fill="#3F7A55" ${Ln} stroke-width="1.2"/><path d="M0 -4.5v9" stroke="${R}" stroke-width="2.2"/><path d="M0 -4.5q-5 -5 -5 -.8zM0 -4.5q5 -5 5 -.8z" fill="${R}" ${Ln} stroke-width="1"/></g>`);
-      await Idle.popIn(g);play(...[.2,,880,.01,.05,.2,,2,,,200,.05]);
-      if(g)await g.animate([{transform:'translateY(0)'},{transform:'translateY(-5px)',offset:.5},{transform:'translateY(0)'}],{duration:500,iterations:2}).finished.catch(()=>{});
-      await Idle.wait(500);await Idle.popOut(g);
-      puff();await Idle.wait(200);await Idle.popOut(suit);Idle.clear()},
+        for(let k=0;k<10;k++){const a=k/10*Math.PI*2;Idle.spawn(`<circle r="${4+k%3}" fill="${W}" ${Ln} stroke-width=".8"/>`,Math.cos(a)*9,12+Math.sin(a)*16,Math.cos(a)*16,Math.sin(a)*16-6,700)}
+        sparkle(0,8)};
+      const off=['#pBag','#pArmL','#pArmR','#pMouth'];
+      puff();await Idle.wait(280);Idle.pose([],off);
+      const sack=Idle.prop(SACK),g=$('#pAll');if(sack&&g)g.insertBefore(sack,g.firstChild);   // la bolsa va detrás de Pepe
+      const suit=Idle.prop(SUIT+FACE+MOUTH),arms=[ARMS_SIDE,ARMS_BELLY,ARMS_GIFT].map(a=>Idle.prop(a));
+      const use=i=>arms.forEach((e,k)=>{if(e)e.style.display=k===i?'':'none'});use(0);
+      await Promise.all([Idle.popIn(sack),Idle.popIn(suit),Idle.popIn(arms[0])]);await Idle.wait(300);
+      // guiño
+      await Idle.an('#pEyes',[{transform:'scaleY(1)'},{transform:'scaleY(.15)',offset:.4},{transform:'scaleY(1)'}],{duration:320});
+      // jo, jo, jo: manos en la panza, la panza rebota y la boca se abre con cada risa
+      use(1);const ho=LANG.id==='en'?'HO':'JO';
+      for(let k=0;k<3;k++){play(...[.35,,130+k*12,.02,.06,.1,1,1.4,,,,,,.2]);
+        Idle.spawn(`<text font-size="9" text-anchor="middle" fill="${R}" stroke="var(--line)" stroke-width=".5" font-family="Londrina Solid,system-ui,sans-serif">${ho}</text>`,(k-1)*11,-22,(k-1)*7,-16,1100);
+        Idle.an('#sMouth',[{transform:'scaleY(.5)'},{transform:'scaleY(1.25)',offset:.4},{transform:'scaleY(.5)'}],{duration:380});
+        await Idle.an('#pAll',[{transform:'translateY(0) scale(1)'},{transform:'translateY(-3px) scale(1.05,.96)',offset:.4},{transform:'translateY(0) scale(1)'}],{duration:380});
+        await Idle.wait(110)}
+      // levanta un regalo con destellos
+      use(2);if(arms[2])await Idle.popIn(arms[2]);sparkle(22.5,9);play(...[.2,,880,.01,.05,.2,,2,,,200,.05]);
+      if(arms[2])await arms[2].animate([{transform:'translateY(0)'},{transform:'translateY(-3px)',offset:.5},{transform:'translateY(0)'}],{duration:480,iterations:2}).finished.catch(()=>{});
+      await Idle.wait(500);use(0);await Idle.wait(250);
+      puff();await Idle.wait(200);await Promise.all([sack,suit,arms[0]].map(e=>Idle.popOut(e)));Idle.clear();Idle.pose(off,[])},
     async sweat(){Idle.mouth('flat');
       Idle.spawn('<path d="M0 -3q2.5 3.5 0 5q-2.5-1.5 0-5z" fill="#7FD3FF" stroke="var(--line)" stroke-width=".7"/>',9,-9,1,9,1400);
       await Idle.wait(500);

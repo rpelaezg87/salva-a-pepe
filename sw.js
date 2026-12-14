@@ -1,7 +1,7 @@
 // Service worker de ¡Salvá a Pepe!
 // Guarda el juego en el teléfono para que funcione sin conexión.
 // Al publicar una versión nueva, cambiá VERSION para que los teléfonos la actualicen.
-const VERSION = 'pepe-v29';
+const VERSION = 'pepe-v30';
 const APP = [
   './',
   './index.html',
@@ -20,6 +20,7 @@ const APP = [
   './sounds/drop.mp3',
   './sounds/pepe_final.mp3',
   './sounds/map_theme.mp3',
+  './sounds/map_xmas.mp3',
   ...['pradera','bosque','montanas','volcan','espacio'].map(z => './sounds/zone_' + z + '.mp3')
 ];
 
